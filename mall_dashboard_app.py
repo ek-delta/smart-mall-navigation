@@ -835,12 +835,6 @@ def find_room_at(px, py, pz):
     return None
 
 def resolve_all_route_points(route_sequence, floor_z, graph_copy, nodes_copy):
-    """
-    Resolves route sequence. Connects dynamic click points directly to each other
-    if line-of-sight is clear, or to any visible nodes on the floor. A click inside
-    a room bypasses that room's centre node and links straight to the nodes the
-    centre connects to, so the route goes only to the clicked point.
-    """
     resolved_sequence = []
 
     for pt in route_sequence:
@@ -861,8 +855,6 @@ def resolve_all_route_points(route_sequence, floor_z, graph_copy, nodes_copy):
             room_door = f"{DOOR_PREFIX}{room_id}" if room_id else None
 
             if room_door and room_door in nodes_copy:
-                # Click is inside a room with a door: the only way in or out
-                # is through that room's entry/exit point.
                 link(room_door)
                 for other_room, (_dx, _dy, door_link) in DOORS.items():
                     if door_link == room_id:
@@ -870,15 +862,12 @@ def resolve_all_route_points(route_sequence, floor_z, graph_copy, nodes_copy):
                         if other_door in nodes_copy:
                             link(other_door)
             else:
-                # Click is in a corridor/hub: bypass the room's centre node and
-                # connect straight to the nodes the centre connects to.
                 if room_id and room_id in MULTI_CAD_GRAPH:
                     skip_nodes.add(room_id)
                     for nb in MULTI_CAD_GRAPH[room_id]:
                         if nb in nodes_copy and int(nodes_copy[nb][2]) == int(pz):
                             link(nb)
 
-                # Also connect to any other node with clear line of sight
                 for n_id, coords in list(nodes_copy.items()):
                     if n_id in skip_nodes or n_id.startswith(DYNAMIC_PREFIX):
                         continue
@@ -887,7 +876,6 @@ def resolve_all_route_points(route_sequence, floor_z, graph_copy, nodes_copy):
                             link(n_id)
 
             if not graph_copy[temp_id]:
-                # Degenerate click (e.g. exactly on a wall): attach to the nearest node on this floor
                 same_floor = [n for n, c in nodes_copy.items()
                               if n != temp_id and not n.startswith(DYNAMIC_PREFIX) and int(c[2]) == int(pz)]
                 if same_floor:
@@ -897,7 +885,6 @@ def resolve_all_route_points(route_sequence, floor_z, graph_copy, nodes_copy):
         else:
             resolved_sequence.append(pt)
 
-    # Link consecutive dynamic click points directly if line of sight is clear
     for i in range(len(resolved_sequence) - 1):
         nA, nB = resolved_sequence[i], resolved_sequence[i + 1]
         if nA in nodes_copy and nB in nodes_copy:
@@ -912,10 +899,6 @@ def resolve_all_route_points(route_sequence, floor_z, graph_copy, nodes_copy):
     return resolved_sequence
 
 def use_doors_for_room_stops(sequence, node_coords):
-    """A room node sits at the room's centre, so using a room as the start, a stop or the destination
-    sends the route to the centre (and, for a stop, straight back out). Swap every room in the route
-    for its door node: the route reaches the door and the stop counts as visited. Rooms that have no
-    door node, and clicked points, are left as they are."""
     out = []
     for item in sequence:
         door = f"{DOOR_PREFIX}{item}" if isinstance(item, str) else None
@@ -1064,12 +1047,10 @@ def hex_to_rgba(hex_color, alpha=0.75):
     h = hex_color.lstrip("#")
     return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
 
-CLICK_GRID_STEP = 1.0  # metres between invisible click targets
+CLICK_GRID_STEP = 1.0  
 
 @functools.lru_cache(maxsize=8)
 def build_click_grid(floor_z, step=CLICK_GRID_STEP):
-    """Invisible grid of points over the floor plan. Plotly only reports clicks on
-    points, so a dense grid lets a click land (almost) anywhere inside the building."""
     rects = []
     for info in ROOM_POLYGONS.values():
         if int(info["z"]) != int(floor_z):
@@ -1085,7 +1066,6 @@ def build_click_grid(floor_z, step=CLICK_GRID_STEP):
     min_y = min(r[2] for r in rects)
     max_y = max(r[3] for r in rects)
 
-    # Cell centres (offset by half a step) so no point sits exactly on a wall
     gx, gy = [], []
     for i in range(int(round((max_x - min_x) / step))):
         x = min_x + (i + 0.5) * step
@@ -1096,10 +1076,7 @@ def build_click_grid(floor_z, step=CLICK_GRID_STEP):
                 gy.append(y)
     return tuple(gx), tuple(gy)
 
-ROUTE_FLOW_COLOR = "#FFFEFD"  # looks white; its odd value lets the CSS below find this one line
-
-# Streamlit draws Plotly in the page itself (not an iframe), so this CSS reaches the route's
-# overlay line and makes its dashes flow from the start towards the destination.
+ROUTE_FLOW_COLOR = "#FFFEFD"  
 ROUTE_FLOW_CSS = """
 <style>
 @keyframes route-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -34; } }
@@ -1112,11 +1089,6 @@ ROUTE_FLOW_CSS = """
 </style>
 """
 
-# ---- Animated arrows -------------------------------------------------------------
-# The arrowheads are split into ARROW_PHASES traces (arrow i goes to trace i % ARROW_PHASES).
-# Each trace gets its own fill colour rgb(255, 255, 240+phase), which the CSS keyframes below
-# use to find it. Every phase runs the same "light up" keyframes, delayed a bit more than the
-# one before, so a bright wave of arrows travels from the start towards the destination.
 ARROW_PHASES = 8
 ARROW_CYCLE_S = 1.6
 
@@ -1128,7 +1100,7 @@ def build_arrow_css():
     rules = []
     for k in range(ARROW_PHASES):
         b = 240 + k
-        delay = k * step - ARROW_CYCLE_S   # negative: the wave is already running on first paint
+        delay = k * step - ARROW_CYCLE_S
         rules.append(
             f'.js-plotly-plot .scatterlayer path.js-fill[style*="rgb(255, 255, {b})"],\n'
             f'.js-plotly-plot .scatterlayer path.js-fill[style*="rgb(255,255,{b})"] '
@@ -1644,7 +1616,7 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
                 showlegend=False
             ))
 
-    arrow3d_payload = None   # arrow positions per frame, played by JS (see render_3d_html)
+    arrow3d_payload = None   
     if route_path and len(route_path) > 1:
         rx = [node_coords[n][0] for n in route_path]
         ry = [node_coords[n][1] for n in route_path]
@@ -1659,17 +1631,12 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
             showlegend=False
         ))
 
-        # Arrows that travel along the route (frames are played by the Play button).
-        # Each arrow is drawn from line segments (shaft + two barbs) of a fixed size in metres.
-        # (go.Cone is not used: Plotly rescales cones from their spacing on every frame, so
-        # they pulsed in size while moving.)
         ARROW3D_LEN, ARROW3D_BARB, ARROW3D_WING = 7.0, 2.6, 2.0
         arrow3d_anim = build_arrow_frames(list(zip(rx, ry, rz)), 20.0)
         if arrow3d_anim:
             def arrow3d_lines(arrows):
                 xs, ys, zs = [], [], []
                 for pos, d in arrows:
-                    # a sideways vector perpendicular to the direction of travel
                     side = (-d[1], d[0], 0.0)
                     norm = math.hypot(side[0], side[1])
                     side = (side[0] / norm, side[1] / norm, 0.0) if norm > 1e-6 else (1.0, 0.0, 0.0)
@@ -1692,7 +1659,6 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
             arrow3d_payload = {"trace": arrow3d_idx,
                                "frames": [list(arrow3d_lines(arrows)) for arrows in arrow3d_anim]}
 
-        # Hover annotation along the route, floor by floor (place + distance left to the destination)
         h_x, h_y, h_z, h_text = [], [], [], []
         for fz in range(4):
             hov = build_route_hover(route_path, node_coords, fz, current_lang, step=2.0)
@@ -1704,16 +1670,12 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
         if h_x:
             fig.add_trace(go.Scatter3d(
                 x=h_x, y=h_y, z=h_z, mode="markers",
-                # Practically invisible: many overlapping translucent markers used to add up
-                # to a red glow along the route.
                 marker=dict(size=HOVER_MARKER_PX_3D, color="#EF4444", opacity=0.003),
                 hovertext=h_text, hoverinfo="text",
                 hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#EF4444", font=dict(size=12, color="#0f172a")),
                 showlegend=False,
             ))
 
-    # Fixed axis ranges: while the arrows animate, auto-ranging would re-fit the scene on every
-    # frame and make the whole map zoom in and out. The proportions match aspectmode="data".
     all_xy = [pt for info in ROOM_POLYGONS.values() for pt in info["coords"]]
     x_rng = [min(p[0] for p in all_xy) - 5, max(p[0] for p in all_xy) + 5]
     y_rng = [min(p[1] for p in all_xy) - 5, max(p[1] for p in all_xy) + 5]
@@ -1730,26 +1692,19 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
             aspectratio=dict(x=spans[0] / longest, y=spans[1] / longest, z=spans[2] / longest),
         ),
         hoverdistance=60,
-        uirevision="iso3d",   # keep the camera as the user left it across reruns
+        uirevision="iso3d", 
         height=680,
         margin=dict(l=0, r=0, t=0, b=0)
     )
     return fig, arrow3d_payload
 
 def render_3d_html(fig, payload, lang="English", height=680):
-    """3D map as standalone HTML (for st.components.v1.html) with the arrow animation driven by JS.
-
-    Plotly's own frame animation redraws the whole 3D scene on every frame, which resets the
-    camera (the map zoomed out and could not be rotated/zoomed while playing). Here the arrows are
-    updated with Plotly.restyle on one trace only, so the camera is never touched."""
     play_lbl, pause_lbl = PLAY_LABELS.get(lang, PLAY_LABELS["English"])
     js = """
 (function () {
     var gd = document.getElementById('{plot_id}');
     var P = __PAYLOAD__, MS = __MS__;
     var i = 0, timer = null, busy = false, interacting = false, idleT = null;
-    // Plotly re-applies the last committed camera whenever the trace is updated, which fights a
-    // drag in progress. So the arrows hold still while the user is rotating / zooming.
     function hold(ms) {
         interacting = true;
         clearTimeout(idleT);
@@ -1779,8 +1734,6 @@ def render_3d_html(fig, payload, lang="English", height=680):
         bar = (f'<div style="margin:2px 0 4px 4px;">'
                f'<button id="arrow-play" style="{btn}">{play_lbl}</button>'
                f'<button id="arrow-pause" style="{btn}">{pause_lbl}</button></div>')
-    # Streamlit's chart theme normally styles the axes/grid; outside it Plotly falls back to its own
-    # defaults (white grid on grey walls), so the grid is styled explicitly here.
     grid_axis = dict(showgrid=True, gridcolor="rgba(100,116,139,0.15)", gridwidth=1,
                      zeroline=False, showline=True, linecolor="rgba(100,116,139,0.45)",
                      showbackground=False, backgroundcolor="rgba(0,0,0,0)",
@@ -2414,7 +2367,8 @@ def find_nearest_available_parking(entrance_node, graph, nodes, availability_map
                 best_spot = spot
                 best_entry_path = path
 
-    best_exit_path = theta_star_3d(best_spot, "P_L3_Driveway_Exit", graph, nodes, accessible_only=accessible_only) if best_spot else []
+    best_exit_path = theta_star_3d(best_spot, "P_L3_Driveway_Exit", graph, nodes, 
+                                   accessible_only=accessible_only) if best_spot else []
     return best_spot, best_entry_path, best_exit_path
 
 def describe_point(x, y, z, lang):
@@ -2443,7 +2397,6 @@ def format_location_label(loc, lang):
     return f"[{floor_code}] {clean_name}"
 
 def get_node_display_name(node_id, lang, node_coords):
-    """Readable name for any route node, including clicked points and corridor junctions."""
     if node_id.startswith(DYNAMIC_PREFIX):
         x, y, z = node_coords[node_id]
         coords_txt = f"{POINT_LABELS.get(lang, 'Point')} ({x:.1f}, {y:.1f})"
@@ -2454,7 +2407,6 @@ def get_node_display_name(node_id, lang, node_coords):
         room_name = POI_TRANSLATIONS.get(lang, {}).get(room_id, room_id).split("(")[0].strip()
         return f"{room_name} ({DOOR_LABELS.get(lang, DOOR_LABELS['English'])})"
     if node_id.startswith("H_L"):
-        # Corridor junctions are named after the main corridor of their floor
         corridor_id = FLOOR_CORRIDOR.get(int(node_coords[node_id][2]))
         if corridor_id:
             return POI_TRANSLATIONS.get(lang, {}).get(corridor_id, corridor_id)
@@ -2521,7 +2473,6 @@ def format_turn_instruction(angle_diff, distance, target_name, lang="English"):
         return lang_dict["u_turn"]
 
 def dedupe_path(path, node_coords):
-    """Drop consecutive nodes at identical coordinates (e.g. a door sitting on a corridor junction)."""
     cleaned = []
     for node in path or []:
         if cleaned and node_coords[cleaned[-1]] == node_coords[node]:
@@ -2534,9 +2485,6 @@ def dedupe_path(path, node_coords):
 def generate_detailed_directions(path, node_coords, lang="English"):
     path = dedupe_path(path, node_coords)
     if len(path) < 2: return []
-
-    # Build a list of items first so that consecutive walking steps toward the same
-    # place can be merged into one (distances are added together).
     items = []
 
     start_poi = get_node_display_name(path[0], lang, node_coords)
@@ -2583,21 +2531,18 @@ def generate_detailed_directions(path, node_coords, lang="English"):
 
         step_dist = euclidean_distance_3d(curr_node, next_node, node_coords)
 
-        # Same place as the previous walking step: extend that step instead of adding a new one
         if items[-1]["kind"] in ("start", "walk") and items[-1]["target"] == next_poi:
             items[-1]["dist"] += step_dist
             continue
 
         next_heading = calculate_heading_angle(curr_node, next_node, node_coords)
         if node_coords[prev_node][2] != node_coords[curr_node][2]:
-            # Just arrived from another floor: there is no meaningful incoming heading
             prev_heading = next_heading
         else:
             prev_heading = calculate_heading_angle(prev_node, curr_node, node_coords)
 
         items.append({"kind": "walk", "target": next_poi, "dist": step_dist, "angle": next_heading - prev_heading})
 
-    # Render the items into numbered steps
     directions = []
     for item in items:
         if item["kind"] == "start":
@@ -2647,7 +2592,6 @@ def compute_route_summary(path, node_coords, lang="English"):
     return {
         "total_distance": round(total_dist, 1),
         "floors_crossed": max(0, len(floors_visited) - 1),
-        # Number of steps in the written directions (after merging repeated steps)
         "steps": len(generate_detailed_directions(path, node_coords, lang=lang))
     }
 
@@ -2823,14 +2767,11 @@ with tab_home:
         st.info("No store categories defined.")
 
 def _point_xyz(value):
-    """(x, y, floor) of a route item: a clicked point or a room (its centre node)."""
     if isinstance(value, tuple):
         return value
     return MULTI_CAD_NODES[value] if value in MULTI_CAD_NODES else None
 
 def editable_targets():
-    """Start, every stop and the destination as [(target, (x, y, floor)), ...].
-    A target is ("start", None), ("wp", waypoint_id) or ("dest", None)."""
     items = [(("start", None), _point_xyz(st.session_state.selected_start))]
     for wp in st.session_state.waypoints:
         if isinstance(wp, dict):
@@ -2839,9 +2780,6 @@ def editable_targets():
     return [(tg, xyz) for tg, xyz in items if xyz is not None]
 
 def find_marker_at(raw_point, radius=4.0, pin_offset=0.0):
-    """Start/stop/destination marker closest to a clicked point on the same floor (within `radius`
-    metres), or None. `pin_offset` also accepts clicks that far above the marker's position
-    (kept for callers whose markers are drawn above the spot they point at)."""
     px, py, pz = raw_point
     best, best_d = None, radius
     for target, (x, y, z) in editable_targets():
@@ -2853,7 +2791,6 @@ def find_marker_at(raw_point, radius=4.0, pin_offset=0.0):
     return best
 
 def current_edit_target():
-    """The marker being moved, or None (also None if it no longer exists)."""
     target = st.session_state.edit_target
     if target is not None and target not in [tg for tg, _ in editable_targets()]:
         st.session_state.edit_target = target = None
@@ -2872,9 +2809,6 @@ def apply_edit(target, raw_point):
                 break
 
 def handle_map_click(raw_point, pin_offset=0.0):
-    """Apply a clicked map point (x, y, floor).
-    While picking a route on the map it follows the pick step. Otherwise clicking the start, a stop
-    or the destination selects it, and the next click on the map moves it there."""
     if st.session_state.map_pick_mode:
         if st.session_state.map_pick_step == "START":
             st.session_state.selected_start = raw_point
@@ -2895,11 +2829,11 @@ def handle_map_click(raw_point, pin_offset=0.0):
     target = current_edit_target()
     hit = find_marker_at(raw_point, pin_offset=pin_offset)
     if target is None:
-        if hit is not None:                      # pick a marker to move
+        if hit is not None:                      
             st.session_state.edit_target = hit
             st.rerun()
-        return                                   # a click on empty map changes nothing
-    if hit is not None:                          # click on a marker: switch to it, or cancel on the same one
+        return                                 
+    if hit is not None:                         
         st.session_state.edit_target = None if hit == target else hit
         st.rerun()
     apply_edit(target, raw_point)
@@ -3075,7 +3009,6 @@ with tab_map:
     else:
         stop_ids = full_route_sequence[1:-1]
 
-    # ---- View mode and interactive-pick controls ----
     view_type = st.radio(t["view_mode"], options=[t["view_2d"], t["view_3d"]], horizontal=True)
     show_doors = st.checkbox(t["show_doors"], value=True)
 
@@ -3138,7 +3071,6 @@ with tab_map:
         if view_type == t["view_3d"]:
             st.info(t["pick_3d_notice"])
 
-    # ---- Moving an existing start / stop / destination ----
     edit_target = None if st.session_state.map_pick_mode else current_edit_target()
     highlight_xyz = None
     if edit_target is not None:
@@ -3161,7 +3093,6 @@ with tab_map:
     elif not st.session_state.map_pick_mode and view_type != t["view_3d"]:
         st.caption(t["edit_hint"])
 
-    # ---- Render the selected map view ----
     if view_type == t["view_2d"]:
         floor_select = st.selectbox(
             t["active_floor"],
@@ -3196,14 +3127,14 @@ with tab_map:
             pt = clicked_points[0]
             raw_point = (round(float(pt["x"]), 2), round(float(pt["y"]), 2), floor_select)
 
-            # The selection persists across reruns, so only act on a new click
             if raw_point != st.session_state.last_processed_click:
                 st.session_state.last_processed_click = raw_point
                 handle_map_click(raw_point)
         else:
             st.session_state.last_processed_click = None
     else:
-        fig_3d, arrow3d_payload = render_3d_isometric_view(route_path=path, node_coords=temp_nodes, current_lang=st.session_state.lang, show_doors=show_doors)
+        fig_3d, arrow3d_payload = render_3d_isometric_view(route_path=path, node_coords=temp_nodes, 
+                                                           current_lang=st.session_state.lang, show_doors=show_doors)
         components.html(render_3d_html(fig_3d, arrow3d_payload, st.session_state.lang, height=680),
                         height=730, scrolling=False)
 
@@ -3232,9 +3163,6 @@ with tab_dir:
 # Smart Parking Tab
 # ------------------------------------------------------------------------------
 def parking_tab_body():
-    """Everything below the Smart Parking heading. The traffic simulation itself runs inside the maps'
-    own pages (build_parking_html), so this body only renders when you interact with the page."""
-    # Seed and start time of the traffic simulation; the maps work out the rest from these
     if "sim_seed" not in st.session_state:
         st.session_state.sim_seed = random.getrandbits(31)
         st.session_state.sim_t0 = time.time()
@@ -3243,13 +3171,11 @@ def parking_tab_body():
     curr_lang = st.session_state.lang
     availability_map = {slot_id: details["occupied"] for slot_id, details in PARKING_SLOTS.items()}
 
-    # Choose a spot (the maps are standalone pages, so spots can't be clicked)
     NEAREST = "__nearest__"
     free_now = [slot_id for slot_id, taken in availability_map.items() if not taken]
     if st.session_state.parking_choice not in free_now:
         st.session_state.parking_choice = None
     spot_options = [NEAREST] + free_now
-    # A fixed key keeps the widget's identity stable (without it, changing `index` created a new widget each rerun)
     if st.session_state.get("parking_pick") not in spot_options:
         st.session_state.parking_pick = NEAREST
     picked = st.selectbox(
@@ -3261,13 +3187,12 @@ def parking_tab_body():
     assigned_slot, entry_path, exit_path = None, [], []
     choice = st.session_state.parking_choice
     if choice:
-        # Only the chosen spot counts as free, so the usual routing gives the route to it
         only_choice = {slot_id: (slot_id != choice) for slot_id in PARKING_SLOTS}
         assigned_slot, entry_path, exit_path = find_nearest_available_parking(
             "P_L3_Driveway_Entrance", MULTI_CAD_GRAPH, MULTI_CAD_NODES,
             availability_map=only_choice, accessible_only=accessible_flag
         )
-        if not assigned_slot:                                 # unreachable with the current route type
+        if not assigned_slot:                                
             choice = st.session_state.parking_choice = None
     if not choice:
         assigned_slot, entry_path, exit_path = find_nearest_available_parking(
@@ -3279,8 +3204,6 @@ def parking_tab_body():
     if not assigned_slot:
         st.error(t["no_parking"])
 
-    # The maps hold the live state (your spot, its route, the directions), so nothing else on this page
-    # depends on which spot the cars leave you with.
     manual = st.session_state.parking_choice is not None
     tab_entry, tab_exit = st.tabs([t["tab_nav_drive_to_spot"], t["tab_nav_spot_to_exit"]])
     with tab_entry:
