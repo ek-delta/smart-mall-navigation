@@ -2809,9 +2809,10 @@ with tab_home:
             st.info("No store categories defined.")
 
 def _point_xyz(value):
+    """Where the marker of a start / stop / destination is drawn: a room's marker sits on its door."""
     if isinstance(value, tuple):
         return value
-    return MULTI_CAD_NODES[value] if value in MULTI_CAD_NODES else None
+    return MULTI_CAD_NODES.get(f"{DOOR_PREFIX}{value}", MULTI_CAD_NODES.get(value))
 
 def editable_targets():
     items = [(("start", None), _point_xyz(st.session_state.selected_start))]
