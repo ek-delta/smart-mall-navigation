@@ -523,29 +523,29 @@ ROOM_POLYGONS = {
     "Fashion Hub": {"z": 0, "coords": [(-30, -28), (30, -28), (30, -4), (-30, -4)], "color": "#E6E6FA"},
     "A_L0_Info": {"z": 0, "coords": [(-50, 20), (-30, 20), (-30, 44), (-50, 44)], "color": "#ADD8E6"},
     "A_L0_Entrance": {"z": 0, "coords": [(-50, -4), (-30, -4), (-30, 20), (-50, 20)], "color": "#708090"},
-    "A_L0_Restroom": {"z": 0, "coords": [(36, 20), (46, 20), (46, 28), (36, 28)], "color": "#E0FFFF"},
-    "A_L0_Elevator": {"z": 0, "coords": [(50, 14), (56, 14), (56, 20), (50, 20)], "color": "#FFD700"},
-    "A_L0_Escalator": {"z": 0, "coords": [(50, 1), (62, 1), (62, 6), (50, 6)], "color": "#FFA07A"},
-    "A_L0_Stairs": {"z": 0, "coords": [(37, -12), (45, -12), (45, -4), (37, -4)], "color": "#FF8C00"},
+    "A_L0_Restroom": {"z": 0, "coords": [(33, 20), (49, 20), (49, 34), (33, 34)], "color": "#E0FFFF"},
+    "A_L0_Elevator": {"z": 0, "coords": [(50, 8), (62, 8), (62, 20), (50, 20)], "color": "#FFD700"},
+    "A_L0_Escalator": {"z": 0, "coords": [(50, -4), (68, -4), (68, 6), (50, 6)], "color": "#FFA07A"},
+    "A_L0_Stairs": {"z": 0, "coords": [(33, -18), (49, -18), (49, -4), (33, -4)], "color": "#FF8C00"},
 
     "Jewel Box": {"z": 1, "coords": [(-30, 20), (30, 20), (30, 44), (-30, 44)], "color": "#D8BFD8"},
     "A_L1_Hallway": {"z": 1, "coords": [(-30, -4), (50, -4), (50, 20), (-30, 20)], "color": "#87CEFA"},
     "Book Nook": {"z": 1, "coords": [(-30, -28), (0, -28), (0, -4), (-30, -4)], "color": "#F5DEB3"},
     "Tech Gadgets": {"z": 1, "coords": [(0, -28), (30, -28), (30, -4), (0, -4)], "color": "#9370DB"},
-    "A_L1_Restroom": {"z": 1, "coords": [(36, 20), (46, 20), (46, 28), (36, 28)], "color": "#E0FFFF"},
-    "A_L1_Elevator": {"z": 1, "coords": [(50, 14), (56, 14), (56, 20), (50, 20)], "color": "#FFD700"},
-    "A_L1_Escalator": {"z": 1, "coords": [(50, 1), (62, 1), (62, 6), (50, 6)], "color": "#FFA07A"},
-    "A_L1_Stairs": {"z": 1, "coords": [(37, -12), (45, -12), (45, -4), (37, -4)], "color": "#FF8C00"},
+    "A_L1_Restroom": {"z": 1, "coords": [(33, 20), (49, 20), (49, 34), (33, 34)], "color": "#E0FFFF"},
+    "A_L1_Elevator": {"z": 1, "coords": [(50, 8), (62, 8), (62, 20), (50, 20)], "color": "#FFD700"},
+    "A_L1_Escalator": {"z": 1, "coords": [(50, -4), (68, -4), (68, 6), (50, 6)], "color": "#FFA07A"},
+    "A_L1_Stairs": {"z": 1, "coords": [(33, -18), (49, -18), (49, -4), (33, -4)], "color": "#FF8C00"},
 
     "Cineplex Theater": {"z": 2, "coords": [(-30, 20), (30, 20), (30, 44), (-30, 44)], "color": "#CD5C5C"},
     "VR World & Arcade": {"z": 2, "coords": [(-50, -4), (-30, -4), (-30, 20), (-50, 20)], "color": "#FF69B4"},
     "B_L2_Corridor": {"z": 2, "coords": [(-30, -4), (50, -4), (50, 20), (-30, 20)], "color": "#5F9EA0"},
     "Sky Food Court": {"z": 2, "coords": [(-30, -28), (0, -28), (0, -4), (-30, -4)], "color": "#FF7F50"},
     "Gourmet Bites": {"z": 2, "coords": [(0, -28), (30, -28), (30, -4), (0, -4)], "color": "#F4A460"},
-    "B_L2_Restroom": {"z": 2, "coords": [(36, 20), (46, 20), (46, 28), (36, 28)], "color": "#E0FFFF"},
-    "B_L2_Elevator": {"z": 2, "coords": [(50, 14), (56, 14), (56, 20), (50, 20)], "color": "#FFD700"},
-    "B_L2_Escalator": {"z": 2, "coords": [(50, 1), (62, 1), (62, 6), (50, 6)], "color": "#FFA07A"},
-    "B_L2_Stairs": {"z": 2, "coords": [(37, -12), (45, -12), (45, -4), (37, -4)], "color": "#FF8C00"},
+    "B_L2_Restroom": {"z": 2, "coords": [(33, 20), (49, 20), (49, 34), (33, 34)], "color": "#E0FFFF"},
+    "B_L2_Elevator": {"z": 2, "coords": [(50, 8), (62, 8), (62, 20), (50, 20)], "color": "#FFD700"},
+    "B_L2_Escalator": {"z": 2, "coords": [(50, -4), (68, -4), (68, 6), (50, 6)], "color": "#FFA07A"},
+    "B_L2_Stairs": {"z": 2, "coords": [(33, -18), (49, -18), (49, -4), (33, -4)], "color": "#FF8C00"},
 
     "P_L3_Aisle_Main": {"z": 3, "coords": [(-30, -4), (50, -4), (50, 20), (-30, 20)], "color": "#A9A9A9"},
     "P_L3_Driveway_Entrance": {"z": 3, "coords": [(-50, -4), (-30, -4), (-30, 8), (-50, 8)], "color": "#A9A9A9"},
@@ -558,35 +558,35 @@ ROOM_POLYGONS = {
     "P6": {"z": 3, "coords": [(-15, 20), (0, 20), (0, 44), (-15, 44)], "color": "#4682B4"},
     "P7": {"z": 3, "coords": [(0, 20), (15, 20), (15, 44), (0, 44)], "color": "#4682B4"},
     "P8": {"z": 3, "coords": [(15, 20), (30, 20), (30, 44), (15, 44)], "color": "#4682B4"},
-    "P_L3_Elevator": {"z": 3, "coords": [(50, 14), (56, 14), (56, 20), (50, 20)], "color": "#FFD700"},
-    "P_L3_Escalator": {"z": 3, "coords": [(50, 1), (62, 1), (62, 6), (50, 6)], "color": "#FFA07A"},
-    "P_L3_Stairs": {"z": 3, "coords": [(37, -12), (45, -12), (45, -4), (37, -4)], "color": "#FF8C00"}
+    "P_L3_Elevator": {"z": 3, "coords": [(50, 8), (62, 8), (62, 20), (50, 20)], "color": "#FFD700"},
+    "P_L3_Escalator": {"z": 3, "coords": [(50, -4), (68, -4), (68, 6), (50, 6)], "color": "#FFA07A"},
+    "P_L3_Stairs": {"z": 3, "coords": [(33, -18), (49, -18), (49, -4), (33, -4)], "color": "#FF8C00"}
 }
 
 MULTI_CAD_NODES = {
     # Ground Floor
     "A_L0_Entrance": (-40.0, 8.0, 0), "A_L0_Info": (-40.0, 32.0, 0), "A_L0_Lobby": (10.0, 8.0, 0),
-    "Fashion Hub": (0.0, -16.0, 0), "Mega Supermarket": (0.0, 32.0, 0), "A_L0_Restroom": (41.0, 24.0, 0),
-    "A_L0_Elevator": (53.0, 17.0, 0), "A_L0_Escalator": (56.0, 3.5, 0), "A_L0_Stairs": (41.0, -8.0, 0),
+    "Fashion Hub": (0.0, -16.0, 0), "Mega Supermarket": (0.0, 32.0, 0), "A_L0_Restroom": (41.0, 27.0, 0),
+    "A_L0_Elevator": (56.0, 14.0, 0), "A_L0_Escalator": (59.0, 1.0, 0), "A_L0_Stairs": (41.0, -11.0, 0),
     "H_L0_West": (-20.0, 8.0, 0), "H_L0_East": (20.0, 8.0, 0), "H_L0_North": (0.0, 20.0, 0), "H_L0_South": (0.0, -4.0, 0),
 
     # 1st Floor
     "A_L1_Hallway": (10.0, 8.0, 1), "Book Nook": (-15.0, -16.0, 1), "Tech Gadgets": (15.0, -16.0, 1),
-    "Jewel Box": (0.0, 32.0, 1), "A_L1_Restroom": (41.0, 24.0, 1), "A_L1_Elevator": (53.0, 17.0, 1),
-    "A_L1_Escalator": (56.0, 3.5, 1), "A_L1_Stairs": (41.0, -8.0, 1),
+    "Jewel Box": (0.0, 32.0, 1), "A_L1_Restroom": (41.0, 27.0, 1), "A_L1_Elevator": (56.0, 14.0, 1),
+    "A_L1_Escalator": (59.0, 1.0, 1), "A_L1_Stairs": (41.0, -11.0, 1),
     "H_L1_West": (-20.0, 8.0, 1), "H_L1_East": (20.0, 8.0, 1), "H_L1_South_West": (-15.0, -4.0, 1), "H_L1_South_East": (15.0, -4.0, 1),
 
     # 2nd Floor
     "B_L2_Corridor": (10.0, 8.0, 2), "VR World & Arcade": (-40.0, 8.0, 2), "Cineplex Theater": (0.0, 32.0, 2),
-    "Sky Food Court": (-15.0, -16.0, 2), "Gourmet Bites": (15.0, -16.0, 2), "B_L2_Restroom": (41.0, 24.0, 2),
-    "B_L2_Elevator": (53.0, 17.0, 2), "B_L2_Escalator": (56.0, 3.5, 2), "B_L2_Stairs": (41.0, -8.0, 2),
+    "Sky Food Court": (-15.0, -16.0, 2), "Gourmet Bites": (15.0, -16.0, 2), "B_L2_Restroom": (41.0, 27.0, 2),
+    "B_L2_Elevator": (56.0, 14.0, 2), "B_L2_Escalator": (59.0, 1.0, 2), "B_L2_Stairs": (41.0, -11.0, 2),
     "H_L2_West": (-20.0, 8.0, 2), "H_L2_East": (20.0, 8.0, 2), "H_L2_South_West": (-15.0, -4.0, 2), "H_L2_South_East": (15.0, -4.0, 2),
 
     # Rooftop Parking
     "P_L3_Aisle_Main": (10.0, 8.0, 3), "P_L3_Driveway_Entrance": (-40.0, 2.0, 3), "P_L3_Driveway_Exit": (-40.0, 14.0, 3),
     "P1": (-22.5, -16.0, 3), "P2": (-7.5, -16.0, 3), "P3": (7.5, -16.0, 3), "P4": (22.5, -16.0, 3),
     "P5": (-22.5, 32.0, 3), "P6": (-7.5, 32.0, 3), "P7": (7.5, 32.0, 3), "P8": (22.5, 32.0, 3),
-    "P_L3_Elevator": (53.0, 17.0, 3), "P_L3_Escalator": (56.0, 3.5, 3), "P_L3_Stairs": (41.0, -8.0, 3)
+    "P_L3_Elevator": (56.0, 14.0, 3), "P_L3_Escalator": (59.0, 1.0, 3), "P_L3_Stairs": (41.0, -11.0, 3)
 }
 
 MULTI_CAD_GRAPH = {
@@ -653,7 +653,7 @@ PARKING_SLOTS = {f"P{i}": {"occupied": False} for i in range(1, 9)}
 # boundary. Each corridor runs on to x=50, so the restrooms and stairwells sit
 # alongside it like the stores (doors on the corridor-facing wall). The elevator
 # and escalator are at the east end of the corridor; the restroom, stairwell,
-# elevator and escalator are all drawn at a realistic (small) size.
+# elevator and escalator are drawn enlarged so they are easy to see and tap.
 # ------------------------------------------------------------------------------
 DOORS = {
     # Ground Floor
@@ -661,8 +661,8 @@ DOORS = {
     "Mega Supermarket": (0.0, 20.0, "H_L0_North"),
     "A_L0_Entrance": (-30.0, 8.0, "H_L0_West"),
     "A_L0_Info": (-40.0, 20.0, "A_L0_Entrance"),
-    "A_L0_Elevator": (50.0, 17.0, "H_L0_End"),
-    "A_L0_Escalator": (50.0, 3.5, "H_L0_End"),
+    "A_L0_Elevator": (50.0, 14.0, "H_L0_End"),
+    "A_L0_Escalator": (50.0, 1.0, "H_L0_End"),
     "A_L0_Stairs": (41.0, -4.0, "H_L0_End"),
     "A_L0_Restroom": (41.0, 20.0, "H_L0_End"),
 
@@ -670,8 +670,8 @@ DOORS = {
     "Jewel Box": (0.0, 20.0, "A_L1_Hallway"),
     "Book Nook": (-15.0, -4.0, "H_L1_South_West"),
     "Tech Gadgets": (15.0, -4.0, "H_L1_South_East"),
-    "A_L1_Elevator": (50.0, 17.0, "H_L1_End"),
-    "A_L1_Escalator": (50.0, 3.5, "H_L1_End"),
+    "A_L1_Elevator": (50.0, 14.0, "H_L1_End"),
+    "A_L1_Escalator": (50.0, 1.0, "H_L1_End"),
     "A_L1_Stairs": (41.0, -4.0, "H_L1_End"),
     "A_L1_Restroom": (41.0, 20.0, "H_L1_End"),
 
@@ -680,8 +680,8 @@ DOORS = {
     "VR World & Arcade": (-30.0, 8.0, "H_L2_West"),
     "Sky Food Court": (-15.0, -4.0, "H_L2_South_West"),
     "Gourmet Bites": (15.0, -4.0, "H_L2_South_East"),
-    "B_L2_Elevator": (50.0, 17.0, "H_L2_End"),
-    "B_L2_Escalator": (50.0, 3.5, "H_L2_End"),
+    "B_L2_Elevator": (50.0, 14.0, "H_L2_End"),
+    "B_L2_Escalator": (50.0, 1.0, "H_L2_End"),
     "B_L2_Stairs": (41.0, -4.0, "H_L2_End"),
     "B_L2_Restroom": (41.0, 20.0, "H_L2_End"),
 
@@ -692,8 +692,8 @@ DOORS = {
     "P3": (7.5, -4.0, "P_L3_Aisle_Main"), "P4": (22.5, -4.0, "P_L3_Aisle_Main"),
     "P5": (-22.5, 20.0, "P_L3_Aisle_Main"), "P6": (-7.5, 20.0, "P_L3_Aisle_Main"),
     "P7": (7.5, 20.0, "P_L3_Aisle_Main"), "P8": (22.5, 20.0, "P_L3_Aisle_Main"),
-    "P_L3_Elevator": (50.0, 17.0, "H_L3_End"),
-    "P_L3_Escalator": (50.0, 3.5, "H_L3_End"),
+    "P_L3_Elevator": (50.0, 14.0, "H_L3_End"),
+    "P_L3_Escalator": (50.0, 1.0, "H_L3_End"),
     "P_L3_Stairs": (41.0, -4.0, "H_L3_End"),
 }
 
