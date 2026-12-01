@@ -28,8 +28,10 @@ def is_mobile_browser():
         return False
 
 IS_MOBILE = is_mobile_browser()
-MAP_2D_HEIGHT = 400 if IS_MOBILE else 640     # 2D floor plan and parking map (px)
+MAP_2D_HEIGHT = 460 if IS_MOBILE else 640     # 2D floor plan and parking map (px)
 MAP_3D_HEIGHT = 450 if IS_MOBILE else 680     # 3D view (px)
+PHONE_MAP_WIDTH_M = 55     # phones open the 2D maps on a window this many metres wide (smaller = bigger map)
+PHONE_PX_PER_M = 5.4       # approximate on-screen scale of that window, used to size the room names
 
 LANG_OPTION_LABELS = {
     "English": {"English": "English", "Simplified Chinese": "Simplified Chinese", "Malay": "Malay"},
@@ -1274,6 +1276,14 @@ def route_hover_band(gx, gy, samples, band_m):
         dist[a:b] = np.sqrt(d2[np.arange(k.size), k])
     return dist <= band_m, nearest
 
+def phone_x_window(x_rng, focus_x):
+    """A PHONE_MAP_WIDTH_M-wide slice of x_rng, centred on focus_x without running past either edge."""
+    half = PHONE_MAP_WIDTH_M / 2
+    if x_rng[1] - x_rng[0] <= 2 * half:
+        return x_rng
+    centre = min(max(focus_x, x_rng[0] + half), x_rng[1] - half)
+    return [centre - half, centre + half]
+
 def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULTI_CAD_NODES, current_lang="English",
                           stop_ids=None, show_dest=True, show_doors=True,
                           show_slots=False, assigned_slot=None, route_color="#EF4444", highlight=None,
@@ -1308,7 +1318,8 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
             continue   # drawn as a coloured slot with its own label below
         coords = info["coords"]
         # Wrap the name to the room's width and shrink the font only as far as needed to fit
-        wrapped, size = fit_label_to_room(room_label(room_id, current_lang), coords)
+        wrapped, size = fit_label_to_room(room_label(room_id, current_lang), coords,
+                                          px_per_m=PHONE_PX_PER_M if IS_MOBILE else LABEL_PX_PER_M)
         lab_x.append(sum(pt[0] for pt in coords) / len(coords))
         lab_y.append(sum(pt[1] for pt in coords) / len(coords))
         lab_text.append(wrapped)
@@ -1354,7 +1365,7 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
             name="slotcounter",          # the in-browser simulation rewrites this text
             xref="paper", yref="paper", x=0.99, y=0.99, xanchor="right", yanchor="top",
             text=card_text,
-            showarrow=False, align="left", font=dict(size=14, color="#0f172a"),
+            showarrow=False, align="left", font=dict(size=11 if IS_MOBILE else 14, color="#0f172a"),
             bgcolor="rgba(255,255,255,0.95)", bordercolor="#64748B", borderwidth=1, borderpad=6,
         )
 
@@ -1553,6 +1564,18 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         yaxis=dict(range=y_rng, scaleanchor="x", scaleratio=1,
                    title=dict(text="Y (m)", font=dict(size=12, color="#64748B")), **axis_style),
     )
+    if IS_MOBILE:
+        # Phones: open on a readable slice of the floor; dragging the map sideways shows the rest.
+        if show_slots and assigned_slot in node_coords_dict:
+            focus_x = node_coords_dict[assigned_slot][0]
+        else:
+            # centre on where the route starts on this floor, decided once so the view never jumps
+            starts = [node_coords_dict[n][0] for n in (route_path or [])
+                      if n in node_coords_dict and int(node_coords_dict[n][2]) == floor_z]
+            middle = (x_rng[0] + x_rng[1]) / 2
+            focus_x = st.session_state.setdefault(f"map_focus_{floor_z}", starts[0] if starts else middle)
+        fig.update_xaxes(range=phone_x_window(x_rng, focus_x), showticklabels=False, ticks="", title_text="")
+        fig.update_yaxes(showticklabels=False, ticks="", title_text="")
     if arrow_frames:
         fig.frames = arrow_frames
         fig.update_layout(updatemenus=[play_menu(current_lang, [f.name for f in arrow_frames], redraw=False)])
