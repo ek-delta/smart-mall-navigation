@@ -2551,7 +2551,7 @@ def generate_detailed_directions(path, node_coords, lang="English"):
                 "Simplified Chinese": f"从 **{item['poi']}** 出发，前往 **{item['target']}**（{item['dist']:.1f} 米）。",
                 "Malay": f"Mula di **{item['poi']}** dan menuju ke **{item['target']}** ({item['dist']:.1f}m)."
             }
-            directions.append({"step": len(directions) + 1, "text": start_text.get(lang, start_text["English"]), "icon": "🛫"})
+            directions.append({"step": len(directions) + 1, "text": start_text.get(lang, start_text["English"]), "icon": "🏁"})
         elif item["kind"] == "transit":
             directions.append({"step": len(directions) + 1, "text": item["text"], "icon": item["icon"]})
         else:
