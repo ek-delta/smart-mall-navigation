@@ -2688,7 +2688,7 @@ st.markdown(
     /* phones: narrower page gutters, so the maps get more of the screen */
     @media (max-width: 640px) {
         .block-container, div[data-testid="stMainBlockContainer"] {
-            padding-left: 0.5rem !important;
+            padding-left: 1.0rem !important;
             padding-right: 0.5rem !important;
         }
     }
