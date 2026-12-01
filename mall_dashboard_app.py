@@ -1732,6 +1732,26 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
     )
     return fig, arrow3d_payload
 
+# Plotly can lose a pinch / scroll zoom when it redraws the 3D scene (switching between pan and rotate,
+# or moving the arrows) if the zoom was never written back to the layout. Copy the live camera first.
+KEEP_3D_VIEW_JS = r"""
+(function () {
+    var gd = document.getElementById('{plot_id}');
+    window.keep3dView = function () {
+        var full = gd._fullLayout && gd._fullLayout.scene, scene = full && full._scene;
+        if (!scene || !scene.getCamera) return;
+        var cam = scene.getCamera();
+        full.camera = cam;
+        gd.layout.scene = gd.layout.scene || {};
+        gd.layout.scene.camera = cam;
+    };
+    // capture phase: runs before the toolbar button's own click handler redraws the scene
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.modebar-btn')) window.keep3dView();
+    }, true);
+})();
+"""
+
 def render_3d_html(fig, payload, lang="English", height=MAP_3D_HEIGHT):
     play_lbl, pause_lbl = PLAY_LABELS.get(lang, PLAY_LABELS["English"])
     js = """
@@ -1753,6 +1773,7 @@ def render_3d_html(fig, payload, lang="English", height=MAP_3D_HEIGHT):
         busy = true;
         i = (i + 1) % P.frames.length;
         var f = P.frames[i];
+        if (window.keep3dView) window.keep3dView();
         Plotly.restyle(gd, {x: [f[0]], y: [f[1]], z: [f[2]]}, [P.trace])
             .then(function () { busy = false; }, function () { busy = false; });
     }
@@ -1777,7 +1798,8 @@ def render_3d_html(fig, payload, lang="English", height=MAP_3D_HEIGHT):
                       font=dict(family="Source Sans Pro, sans-serif"),
                       scene=dict(bgcolor="rgba(0,0,0,0)", xaxis=grid_axis, yaxis=grid_axis, zaxis=grid_axis))
     body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px", div_id="map3d",
-                       config={"displaylogo": False}, post_script=js)
+                       config={"displaylogo": False},
+                       post_script=[KEEP_3D_VIEW_JS] + ([js] if js else []))
     return '<style>html,body{background:transparent !important;margin:0;}</style>' + bar + body
 
 def show_parking_map(view, assigned_slot, lang, route_color, manual, accessible):
