@@ -1579,7 +1579,7 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         fig.update_xaxes(title_text="", tickfont_size=9, ticklen=3)
         # y numbers sit inside the map's left edge, so no blank strip is reserved beside the axis
         fig.update_yaxes(title_text="", tickfont_size=9, ticks="", ticklabelposition="inside", automargin=False)
-        fig.update_layout(margin_l=1)
+        fig.update_layout(margin_l=2)
     if arrow_frames:
         fig.frames = arrow_frames
         fig.update_layout(updatemenus=[play_menu(current_lang, [f.name for f in arrow_frames], redraw=False)])
