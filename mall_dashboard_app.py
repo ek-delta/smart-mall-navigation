@@ -31,7 +31,7 @@ IS_MOBILE = is_mobile_browser()
 MAP_2D_HEIGHT = 460 if IS_MOBILE else 640     # 2D floor plan and parking map (px)
 MAP_3D_HEIGHT = 450 if IS_MOBILE else 680     # 3D view (px)
 PHONE_MAP_WIDTH_M = 55     # phones open the 2D maps on a window this many metres wide (smaller = bigger map)
-PHONE_PX_PER_M = 5.4       # approximate on-screen scale of that window, used to size the room names
+PHONE_PX_PER_M = 5.2       # approximate on-screen scale of that window, used to size the room names
 
 LANG_OPTION_LABELS = {
     "English": {"English": "English", "Simplified Chinese": "Simplified Chinese", "Malay": "Malay"},
@@ -1574,8 +1574,10 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                       if n in node_coords_dict and int(node_coords_dict[n][2]) == floor_z]
             middle = (x_rng[0] + x_rng[1]) / 2
             focus_x = st.session_state.setdefault(f"map_focus_{floor_z}", starts[0] if starts else middle)
-        fig.update_xaxes(range=phone_x_window(x_rng, focus_x), showticklabels=False, ticks="", title_text="")
-        fig.update_yaxes(showticklabels=False, ticks="", title_text="")
+        fig.update_xaxes(range=phone_x_window(x_rng, focus_x))
+        # numbered axes stay at the map edges and renumber as it is dragged; compact to save width
+        fig.update_xaxes(title_text="", tickfont_size=9, ticklen=3)
+        fig.update_yaxes(title_text="", tickfont_size=9, ticklen=3)
     if arrow_frames:
         fig.frames = arrow_frames
         fig.update_layout(updatemenus=[play_menu(current_lang, [f.name for f in arrow_frames], redraw=False)])
