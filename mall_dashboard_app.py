@@ -1577,7 +1577,9 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         fig.update_xaxes(range=phone_x_window(x_rng, focus_x))
         # numbered axes stay at the map edges and renumber as it is dragged; compact to save width
         fig.update_xaxes(title_text="", tickfont_size=9, ticklen=3)
-        fig.update_yaxes(title_text="", tickfont_size=9, ticklen=3)
+        # y numbers sit inside the map's left edge, so no blank strip is reserved beside the axis
+        fig.update_yaxes(title_text="", tickfont_size=9, ticks="", ticklabelposition="inside", automargin=False)
+        fig.update_layout(margin_l=0)
     if arrow_frames:
         fig.frames = arrow_frames
         fig.update_layout(updatemenus=[play_menu(current_lang, [f.name for f in arrow_frames], redraw=False)])
@@ -2683,6 +2685,14 @@ def render_direction_steps(steps, step_label):
 st.markdown(
     """
     <style>
+    /* phones: narrower page gutters, so the maps get more of the screen */
+    @media (max-width: 640px) {
+        .block-container, div[data-testid="stMainBlockContainer"] {
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
+        }
+    }
+
     /* top header bar */
     header[data-testid="stHeader"] {
         background-color: #D32F2F !important; /* Deep Red */
