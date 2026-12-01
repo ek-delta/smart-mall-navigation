@@ -1944,6 +1944,12 @@ PARKING_SIM_JS = r"""
     var chan = null;                                 // lets the entrance map and the exit map share "finish parking"
     try { chan = new BroadcastChannel('parking-sim-' + C.seed); } catch (e) { chan = null; }
 
+    // The map is removed while its tab is hidden, so the driver's status is saved in the browser. It only
+    // applies to the same choice in the dropdown: picking another spot starts afresh.
+    var KEY = 'parking-sim-' + C.seed, CHOICE = C.manual ? 'spot:' + C.assigned : 'nearest';
+    function save() { try { sessionStorage.setItem(KEY, JSON.stringify({choice: CHOICE, target: target, you: you})); } catch (e) {} }
+    function load() { try { var v = JSON.parse(sessionStorage.getItem(KEY)); return v && v.choice === CHOICE ? v : null; } catch (e) { return null; } }
+
     // The next best free spot after `lost`: nearest to the entrance when the driver took the suggested spot,
     // nearest to the lost spot when the driver had picked one by hand.
     function pickNext(lost) {
@@ -1974,6 +1980,7 @@ PARKING_SIM_JS = r"""
         cars.push({state: 'you', slot: slot});
         addLog('you', slot);
         notice = {text: fill(L.parked, {slot: slot}), kind: 'ok', until: t + 12};
+        save();
         if (local && chan) { try { chan.postMessage({type: 'finish', slot: slot}); } catch (e) {} }
     }
     if (chan) chan.onmessage = function (e) { if (e.data && e.data.type === 'finish') finishAt(e.data.slot, false); };
@@ -2205,6 +2212,7 @@ PARKING_SIM_JS = r"""
     }
 
     function updateUi(now, list) {                    // everything that is not animation, a few times a second
+        save();
         setHtml('sim-plan', planHtml(currentPlan().plan));
 
         var soon = {}, nSoon = 0, warns = [];
@@ -2274,7 +2282,12 @@ PARKING_SIM_JS = r"""
     // The page is reloaded whenever you pick a spot, and the traffic is replayed from time 0. The choice
     // only counts from *now*, so apply it here instead of at time 0 (otherwise a car that parked there
     // earlier in the replay would silently swap your spot for another one).
-    if (C.assigned && !occ[C.assigned] && C.slots[C.assigned].plan) target = C.assigned;
+    var saved = load();
+    if (saved && C.slots[saved.you]) { finishAt(saved.you, false); notice = null; log.pop(); }   // already parked
+    else if (saved && C.slots[saved.target] && C.slots[saved.target].plan) {                    // still guiding
+        if (!occ[saved.target]) target = saved.target; else lose(saved.target);
+    }
+    else if (C.assigned && !occ[C.assigned] && C.slots[C.assigned].plan) target = C.assigned;
     else if (C.assigned && C.manual) lose(C.assigned);      // chosen spot is taken right now: next nearest free one
     else target = pickNext(null);
     if (window.requestAnimationFrame) window.requestAnimationFrame(loop);    // registered first, so nothing can prevent it
@@ -2658,6 +2671,36 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# expander styling (used on the Home and Mall Map tabs)
+st.markdown(
+    """
+    <style>
+    div[data-testid="stExpander"] details summary {
+      background-color: #D32F2F !important;
+      color: #FFFFFF !important;
+      border-radius: 8px 8px 0px 0px !important;
+      padding: 10px 16px !important;
+    }
+
+    div[data-testid="stExpander"] details summary p,
+    div[data-testid="stExpander"] details summary svg {
+      color: #FFFFFF !important;
+      fill: #FFFFFF !important;
+      font-weight: bold !important;
+    }
+
+    div[data-testid="stExpander"] details div[data-testid="stExpanderDetails"] {
+      background-color: #FF6700 !important;
+      border-radius: 0px 0px 8px 8px !important;
+      padding: 16px !important;
+      border: 1px solid #E65100 !important;
+      color: #000000 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 def render_orange_card(title, desc):
     card_html = f"""
     <div style="
@@ -2679,7 +2722,23 @@ t = LOCALIZATION[st.session_state.lang]
 lang_now = st.session_state.lang
 
 home_tab_title = {"English": "🏠 Home", "Simplified Chinese": "🏠 首页", "Malay": "🏠 Utama"}.get(lang_now, "🏠 Home")
-tab_home, tab_map, tab_dir, tab_park = st.tabs([home_tab_title, t["tab_nav"], t["tab_directions"], t["tab_parking"]])
+def tracked_tabs(labels, key):
+    """st.tabs that report which tab is on screen, so the hidden ones can skip drawing (Streamlit 1.55+)."""
+    old, current = st.session_state.get(f"{key}_labels"), st.session_state.get(key)
+    if old and old != labels and current in old:      # the language changed: stay on the same tab
+        st.session_state[key] = labels[old.index(current)]
+    st.session_state[f"{key}_labels"] = labels
+    try:
+        return st.tabs(labels, key=key, on_change="rerun")
+    except TypeError:                                 # older Streamlit: no tab state, so draw everything
+        return st.tabs(labels)
+
+def is_visible(tab):
+    """False only when Streamlit says the tab is hidden (`open` is None or missing if it can't tell)."""
+    return getattr(tab, "open", None) is not False
+
+tab_home, tab_map, tab_dir, tab_park = tracked_tabs(
+    [home_tab_title, t["tab_nav"], t["tab_directions"], t["tab_parking"]], "main_tab")
 
 with st.sidebar:
     st.header(t["config_header"])
@@ -2697,85 +2756,57 @@ with st.sidebar:
 # Home Tab
 # ------------------------------------------------------------------------------
 with tab_home:
-    st.title(t["title"])
-    st.caption(t["subtitle"])
-    st.divider()
-    st.markdown(f"### {t['home_title']}\n{t['home_desc']}")
-    st.divider()
+    if is_visible(tab_home):
+        st.title(t["title"])
+        st.caption(t["subtitle"])
+        st.divider()
+        st.markdown(f"### {t['home_title']}\n{t['home_desc']}")
+        st.divider()
 
-    col_f1, col_f2, col_f3 = st.columns(3)
-    with col_f1:
-        render_orange_card(t["feat_map_title"], t["feat_map_desc"])
-    with col_f2:
-        render_orange_card(t["feat_turn_title"], t["feat_turn_desc"])
-    with col_f3:
-        render_orange_card(t["feat_park_title"], t["feat_park_desc"])
+        col_f1, col_f2, col_f3 = st.columns(3)
+        with col_f1:
+            render_orange_card(t["feat_map_title"], t["feat_map_desc"])
+        with col_f2:
+            render_orange_card(t["feat_turn_title"], t["feat_turn_desc"])
+        with col_f3:
+            render_orange_card(t["feat_park_title"], t["feat_park_desc"])
 
-    st.divider()
+        st.divider()
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric(t["poi_metric"], len(ROOM_POLYGONS))
-    c2.metric(t["floors_metric"], len(FLOOR_TRANSLATIONS["English"]))
-    c3.metric(t["spots_metric"], len(PARKING_SLOTS))
-    c4.metric(t["available_metric"], sum(1 for s in PARKING_SLOTS.values() if not s["occupied"]))
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric(t["poi_metric"], len(ROOM_POLYGONS))
+        c2.metric(t["floors_metric"], len(FLOOR_TRANSLATIONS["English"]))
+        c3.metric(t["spots_metric"], len(PARKING_SLOTS))
+        c4.metric(t["available_metric"], sum(1 for s in PARKING_SLOTS.values() if not s["occupied"]))
 
-    st.divider()
+        st.divider()
 
-    category_header = {
-        "English": "🏷️ Store Directory by Category",
-        "Simplified Chinese": "🏷️ 分类店铺指南",
-        "Malay": "🏷️ Direktori Kedai Mengikut Kategori",
-    }.get(lang_now, "🏷️ Store Directory by Category")
+        category_header = {
+            "English": "🏷️ Store Directory by Category",
+            "Simplified Chinese": "🏷️ 分类店铺指南",
+            "Malay": "🏷️ Direktori Kedai Mengikut Kategori",
+        }.get(lang_now, "🏷️ Store Directory by Category")
 
-    st.subheader(category_header)
+        st.subheader(category_header)
 
-    if STORE_CATEGORIES:
-        categorized_stores = {}
-        for room_id, cat_key in STORE_CATEGORIES.items():
-            categorized_stores.setdefault(cat_key, []).append(room_id)
+        if STORE_CATEGORIES:
+            categorized_stores = {}
+            for room_id, cat_key in STORE_CATEGORIES.items():
+                categorized_stores.setdefault(cat_key, []).append(room_id)
 
-        st.markdown(
-            """
-            <style>
-            div[data-testid="stExpander"] details summary {
-              background-color: #D32F2F !important;
-              color: #FFFFFF !important;
-              border-radius: 8px 8px 0px 0px !important;
-              padding: 10px 16px !important;
-            }
+            for cat_key, room_ids in categorized_stores.items():
+                translated_cat = CATEGORY_TRANSLATIONS.get(lang_now, {}).get(cat_key, cat_key)
 
-            div[data-testid="stExpander"] details summary p,
-            div[data-testid="stExpander"] details summary svg {
-              color: #FFFFFF !important;
-              fill: #FFFFFF !important;
-              font-weight: bold !important;
-            }
-
-            div[data-testid="stExpander"] details div[data-testid="stExpanderDetails"] {
-              background-color: #FF6700 !important;
-              border-radius: 0px 0px 8px 8px !important;
-              padding: 16px !important;
-              border: 1px solid #E65100 !important;
-              color: #000000 !important;
-            }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        for cat_key, room_ids in categorized_stores.items():
-            translated_cat = CATEGORY_TRANSLATIONS.get(lang_now, {}).get(cat_key, cat_key)
-
-            with st.expander(f"📁 **{translated_cat}** ({len(room_ids)})", expanded=True):
-                store_cols = st.columns(2)
-                for idx, room_id in enumerate(room_ids):
-                    col = store_cols[idx % 2]
-                    z_val = int(MULTI_CAD_NODES[room_id][2]) if room_id in MULTI_CAD_NODES else 0
-                    raw_name = POI_TRANSLATIONS.get(lang_now, {}).get(room_id, room_id)
-                    clean_name = raw_name.split("(")[0].strip()
-                    col.markdown(f"- **{clean_name}** `[{floor_code_for(z_val)}]`")
-    else:
-        st.info("No store categories defined.")
+                with st.expander(f"📁 **{translated_cat}** ({len(room_ids)})", expanded=True):
+                    store_cols = st.columns(2)
+                    for idx, room_id in enumerate(room_ids):
+                        col = store_cols[idx % 2]
+                        z_val = int(MULTI_CAD_NODES[room_id][2]) if room_id in MULTI_CAD_NODES else 0
+                        raw_name = POI_TRANSLATIONS.get(lang_now, {}).get(room_id, room_id)
+                        clean_name = raw_name.split("(")[0].strip()
+                        col.markdown(f"- **{clean_name}** `[{floor_code_for(z_val)}]`")
+        else:
+            st.info("No store categories defined.")
 
 def _point_xyz(value):
     if isinstance(value, tuple):
@@ -3111,39 +3142,40 @@ with tab_map:
             format_func=lambda x: get_translated_floor_name(x, lang=st.session_state.lang)
         )
 
-        fig_2d = render_2d_plotly_view(
-            floor_select,
-            route_path=path,
-            node_coords_dict=temp_nodes,
-            current_lang=st.session_state.lang,
-            stop_ids=stop_ids,
-            show_dest=not st.session_state.map_pick_mode,
-            show_doors=show_doors,
-            highlight=highlight_xyz,
-        )
-        map_event = st.plotly_chart(
-            fig_2d,
-            use_container_width=True,
-            key=f"map2d_floor_{floor_select}",
-            on_select="rerun",
-            selection_mode="points",
-            config={"scrollZoom": True, "displaylogo": False, "modeBarButtonsToRemove": ["select2d", "lasso2d"]},
-        )
+        if is_visible(tab_map):
+            fig_2d = render_2d_plotly_view(
+                floor_select,
+                route_path=path,
+                node_coords_dict=temp_nodes,
+                current_lang=st.session_state.lang,
+                stop_ids=stop_ids,
+                show_dest=not st.session_state.map_pick_mode,
+                show_doors=show_doors,
+                highlight=highlight_xyz,
+            )
+            map_event = st.plotly_chart(
+                fig_2d,
+                use_container_width=True,
+                key=f"map2d_floor_{floor_select}",
+                on_select="rerun",
+                selection_mode="points",
+                config={"scrollZoom": True, "displaylogo": False, "modeBarButtonsToRemove": ["select2d", "lasso2d"]},
+            )
 
-        clicked_points = []
-        if map_event and "selection" in map_event and "points" in map_event["selection"]:
-            clicked_points = map_event["selection"]["points"]
+            clicked_points = []
+            if map_event and "selection" in map_event and "points" in map_event["selection"]:
+                clicked_points = map_event["selection"]["points"]
 
-        if clicked_points:
-            pt = clicked_points[0]
-            raw_point = (round(float(pt["x"]), 2), round(float(pt["y"]), 2), floor_select)
+            if clicked_points:
+                pt = clicked_points[0]
+                raw_point = (round(float(pt["x"]), 2), round(float(pt["y"]), 2), floor_select)
 
-            if raw_point != st.session_state.last_processed_click:
-                st.session_state.last_processed_click = raw_point
-                handle_map_click(raw_point)
-        else:
-            st.session_state.last_processed_click = None
-    else:
+                if raw_point != st.session_state.last_processed_click:
+                    st.session_state.last_processed_click = raw_point
+                    handle_map_click(raw_point)
+            else:
+                st.session_state.last_processed_click = None
+    elif is_visible(tab_map):
         fig_3d, arrow3d_payload = render_3d_isometric_view(route_path=path, node_coords=temp_nodes, 
                                                            current_lang=st.session_state.lang, show_doors=show_doors)
         components.html(render_3d_html(fig_3d, arrow3d_payload, st.session_state.lang),
@@ -3153,22 +3185,23 @@ with tab_map:
 # Directions Tab
 # ------------------------------------------------------------------------------
 with tab_dir:
-    st.subheader(t["route_summary"])
+    if is_visible(tab_dir):
+        st.subheader(t["route_summary"])
 
-    if path and len(path) > 1:
-        summary = compute_route_summary(path, temp_nodes, lang=st.session_state.lang)
-        m_col1, m_col2, m_col3 = st.columns(3)
-        m_col1.metric(t["total_dist"], f"{summary['total_distance']} m")
-        m_col2.metric(t["floors_crossed"], summary["floors_crossed"])
-        m_col3.metric(t["total_steps"], summary["steps"])
+        if path and len(path) > 1:
+            summary = compute_route_summary(path, temp_nodes, lang=st.session_state.lang)
+            m_col1, m_col2, m_col3 = st.columns(3)
+            m_col1.metric(t["total_dist"], f"{summary['total_distance']} m")
+            m_col2.metric(t["floors_crossed"], summary["floors_crossed"])
+            m_col3.metric(t["total_steps"], summary["steps"])
 
-        st.markdown("---")
-        st.subheader(t["turn_by_turn"])
+            st.markdown("---")
+            st.subheader(t["turn_by_turn"])
 
-        detailed_steps = generate_detailed_directions(path, temp_nodes, lang=st.session_state.lang)
-        render_direction_steps(detailed_steps, t["step_lbl"])
-    else:
-        st.warning(t["no_route"])
+            detailed_steps = generate_detailed_directions(path, temp_nodes, lang=st.session_state.lang)
+            render_direction_steps(detailed_steps, t["step_lbl"])
+        else:
+            st.warning(t["no_route"])
 
 # ------------------------------------------------------------------------------
 # Smart Parking Tab
@@ -3215,13 +3248,16 @@ def parking_tab_body():
         st.error(t["no_parking"])
 
     manual = st.session_state.parking_choice is not None
-    tab_entry, tab_exit = st.tabs([t["tab_nav_drive_to_spot"], t["tab_nav_spot_to_exit"]])
+    tab_entry, tab_exit = tracked_tabs([t["tab_nav_drive_to_spot"], t["tab_nav_spot_to_exit"]], "parking_view")
+    on_screen = is_visible(tab_park)
     with tab_entry:
         st.markdown(f"### {t['header_driving_to_spot']}")
-        show_parking_map("in", assigned_slot, curr_lang, "#2563EB", manual, accessible_flag)
+        if on_screen and is_visible(tab_entry):
+            show_parking_map("in", assigned_slot, curr_lang, "#2563EB", manual, accessible_flag)
     with tab_exit:
         st.markdown(f"### {t['header_leaving_spot']}")
-        show_parking_map("out", assigned_slot, curr_lang, "#F97316", manual, accessible_flag)
+        if on_screen and is_visible(tab_exit):
+            show_parking_map("out", assigned_slot, curr_lang, "#F97316", manual, accessible_flag)
 
 with tab_park:
     st.subheader(t["parking_sec"])
