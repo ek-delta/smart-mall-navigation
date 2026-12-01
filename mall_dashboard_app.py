@@ -20,6 +20,17 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+def is_mobile_browser():
+    """True for phone browsers, judged by the User-Agent. False if Streamlit is too old to expose it."""
+    try:
+        return "Mobi" in str(st.context.headers.get("User-Agent", ""))
+    except AttributeError:
+        return False
+
+IS_MOBILE = is_mobile_browser()
+MAP_2D_HEIGHT = 400 if IS_MOBILE else 640     # 2D floor plan and parking map (px)
+MAP_3D_HEIGHT = 450 if IS_MOBILE else 680     # 3D view (px)
+
 LANG_OPTION_LABELS = {
     "English": {"English": "English", "Simplified Chinese": "Simplified Chinese", "Malay": "Malay"},
     "Simplified Chinese": {"English": "英语 (English)", "Simplified Chinese": "简体中文", "Malay": "马来语 (Bahasa Melayu)"},
@@ -1047,7 +1058,7 @@ def hex_to_rgba(hex_color, alpha=0.75):
     h = hex_color.lstrip("#")
     return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
 
-CLICK_GRID_STEP = 1.0  
+CLICK_GRID_STEP = 2.0    # metres between tap targets; larger = fewer points for the browser to draw
 
 @functools.lru_cache(maxsize=8)
 def build_click_grid(floor_z, step=CLICK_GRID_STEP):
@@ -1529,7 +1540,7 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         automargin=True,
     )
     fig.update_layout(
-        height=640,
+        height=MAP_2D_HEIGHT,
         margin=dict(l=10, r=10, t=10, b=10),
         showlegend=False,
         plot_bgcolor="#F8FAFC",
@@ -1693,12 +1704,12 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
         ),
         hoverdistance=60,
         uirevision="iso3d", 
-        height=680,
+        height=MAP_3D_HEIGHT,
         margin=dict(l=0, r=0, t=0, b=0)
     )
     return fig, arrow3d_payload
 
-def render_3d_html(fig, payload, lang="English", height=680):
+def render_3d_html(fig, payload, lang="English", height=MAP_3D_HEIGHT):
     play_lbl, pause_lbl = PLAY_LABELS.get(lang, PLAY_LABELS["English"])
     js = """
 (function () {
@@ -1742,11 +1753,11 @@ def render_3d_html(fig, payload, lang="English", height=680):
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       font=dict(family="Source Sans Pro, sans-serif"),
                       scene=dict(bgcolor="rgba(0,0,0,0)", xaxis=grid_axis, yaxis=grid_axis, zaxis=grid_axis))
-    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px",
+    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px", div_id="map3d",
                        config={"displaylogo": False}, post_script=js)
     return '<style>html,body{background:transparent !important;margin:0;}</style>' + bar + body
 
-def show_parking_map(view, assigned_slot, lang, route_color, sim_age, manual, accessible):
+def show_parking_map(view, assigned_slot, lang, route_color, manual, accessible):
     """Rooftop parking map: the 2D Plotly map (pan, scroll-zoom, numbered axes, toolbar Autoscale / Reset
     axes) with the live traffic simulation, the driver's route (with travelling arrowheads), the route
     summary, the written directions and the "Finish parking" button, all running in the browser.
@@ -1757,7 +1768,7 @@ def show_parking_map(view, assigned_slot, lang, route_color, sim_age, manual, ac
         show_dest=True, show_doors=True, show_slots=True, assigned_slot=assigned_slot,
         route_color=route_color, live_cars=True,
     )
-    components.html(build_parking_html(fig, assigned_slot, lang, sim_age, view, manual, accessible),
+    components.html(build_parking_html(fig, assigned_slot, lang, view, manual, accessible),
                     height=PARKING_IFRAME_H, scrolling=False)
 
 HOVER_LABELS = {
@@ -1832,7 +1843,7 @@ SIM_DROP_DWELL_S = (7.0, 14.0)     # how long a drop-off car waits before drivin
 # Drop-off points: the entry/exit door of the stairwell, escalator and elevator on the rooftop
 SIM_DROP_POINTS = {"Door_P_L3_Stairs": "P_L3_Stairs", "Door_P_L3_Escalator": "P_L3_Escalator",
                    "Door_P_L3_Elevator": "P_L3_Elevator"}
-PARKING_IFRAME_H = 1250            # button bar 50 + banner 74 + map 640 + activity 108 + route panel 350 + margins
+PARKING_IFRAME_H = 610 + MAP_2D_HEIGHT   # map + button bar 50, banner 74, activity 108, route panel 350, margins
 
 @functools.lru_cache(maxsize=None)
 def car_route_pts(kind, slot):
@@ -1880,7 +1891,7 @@ PARKING_SIM_JS = r"""
     var gd = document.getElementById('{plot_id}');
     var C = __CFG__, L = C.labels;
     var DT = 0.1;                                    // simulation step (s)
-    var T0 = Date.now() - C.age * 1000;              // the simulation clock started `age` seconds ago
+    var T0 = Math.min(C.t0, Date.now());             // when the simulation clock started (never in the future)
 
     // seeded random numbers: the same seed gives the same traffic in every page
     function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -2273,7 +2284,7 @@ PARKING_SIM_JS = r"""
 })();
 """
 
-def build_parking_html(fig, assigned_slot, lang, sim_age, view, manual, accessible, height=640):
+def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, height=MAP_2D_HEIGHT):
     """Rooftop parking map as a standalone page (for st.components.v1.html). The traffic simulation, the
     driver's route and the "finish parking" button all run in this page's JavaScript and move things with
     Plotly.restyle, so the map is never redrawn by Streamlit: no reload, and pan / zoom are never reset.
@@ -2296,7 +2307,7 @@ def build_parking_html(fig, assigned_slot, lang, sim_age, view, manual, accessib
     cfg = {
         "drops": drops, "dropChance": SIM_DROP_CHANCE, "dropDwell": list(SIM_DROP_DWELL_S),
         "slots": slots, "assigned": assigned_slot, "manual": bool(manual), "view": view,
-        "seed": int(st.session_state.get("sim_seed", 1)), "age": float(sim_age),
+        "seed": int(st.session_state.get("sim_seed", 1)), "t0": int(st.session_state.sim_t0 * 1000),   # fixed start time (ms): same page every rerun
         "speed": SIM_CAR_SPEED_MPS, "arrival": list(SIM_ARRIVAL_S), "dwell": list(SIM_DWELL_S),
         "initDwell": list(SIM_INITIAL_DWELL_S), "warn": SIM_WARN_LEAD_S,
         "rooms": [{"name": POI_TRANSLATIONS.get(lang, {}).get(r_id, r_id).split("(")[0].strip(),
@@ -2322,7 +2333,7 @@ def build_parking_html(fig, assigned_slot, lang, sim_age, view, manual, accessib
 
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", clickmode="event",
                       font=dict(family="Source Sans Pro, sans-serif"))
-    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px",
+    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px", div_id=f"parking-{view}",
                        config={"scrollZoom": True, "displaylogo": False, "responsive": True,
                                "modeBarButtonsToRemove": ["select2d", "lasso2d"]},
                        post_script=js)
@@ -2551,7 +2562,7 @@ def generate_detailed_directions(path, node_coords, lang="English"):
                 "Simplified Chinese": f"从 **{item['poi']}** 出发，前往 **{item['target']}**（{item['dist']:.1f} 米）。",
                 "Malay": f"Mula di **{item['poi']}** dan menuju ke **{item['target']}** ({item['dist']:.1f}m)."
             }
-            directions.append({"step": len(directions) + 1, "text": start_text.get(lang, start_text["English"]), "icon": "🚩"})
+            directions.append({"step": len(directions) + 1, "text": start_text.get(lang, start_text["English"]), "icon": "🏁"})
         elif item["kind"] == "transit":
             directions.append({"step": len(directions) + 1, "text": item["text"], "icon": item["icon"]})
         else:
@@ -3135,8 +3146,8 @@ with tab_map:
     else:
         fig_3d, arrow3d_payload = render_3d_isometric_view(route_path=path, node_coords=temp_nodes, 
                                                            current_lang=st.session_state.lang, show_doors=show_doors)
-        components.html(render_3d_html(fig_3d, arrow3d_payload, st.session_state.lang, height=680),
-                        height=730, scrolling=False)
+        components.html(render_3d_html(fig_3d, arrow3d_payload, st.session_state.lang),
+                        height=MAP_3D_HEIGHT + 50, scrolling=False)
 
 # ------------------------------------------------------------------------------
 # Directions Tab
@@ -3166,7 +3177,6 @@ def parking_tab_body():
     if "sim_seed" not in st.session_state:
         st.session_state.sim_seed = random.getrandbits(31)
         st.session_state.sim_t0 = time.time()
-    sim_age = round(time.time() - st.session_state.sim_t0, 1)
 
     curr_lang = st.session_state.lang
     availability_map = {slot_id: details["occupied"] for slot_id, details in PARKING_SLOTS.items()}
@@ -3208,10 +3218,10 @@ def parking_tab_body():
     tab_entry, tab_exit = st.tabs([t["tab_nav_drive_to_spot"], t["tab_nav_spot_to_exit"]])
     with tab_entry:
         st.markdown(f"### {t['header_driving_to_spot']}")
-        show_parking_map("in", assigned_slot, curr_lang, "#2563EB", sim_age, manual, accessible_flag)
+        show_parking_map("in", assigned_slot, curr_lang, "#2563EB", manual, accessible_flag)
     with tab_exit:
         st.markdown(f"### {t['header_leaving_spot']}")
-        show_parking_map("out", assigned_slot, curr_lang, "#F97316", sim_age, manual, accessible_flag)
+        show_parking_map("out", assigned_slot, curr_lang, "#F97316", manual, accessible_flag)
 
 with tab_park:
     st.subheader(t["parking_sec"])
