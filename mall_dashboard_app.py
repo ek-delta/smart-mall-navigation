@@ -1577,9 +1577,9 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         fig.update_xaxes(range=phone_x_window(x_rng, focus_x))
         # numbered axes stay at the map edges and renumber as it is dragged; compact to save width
         fig.update_xaxes(title_text="", tickfont_size=9, ticklen=3)
-        # y numbers sit inside the map's left edge, so no blank strip is reserved beside the axis
-        fig.update_yaxes(title_text="", tickfont_size=9, ticks="", ticklabelposition="inside", automargin=False)
-        fig.update_layout(margin_l=2)
+        # y numbers sit outside the map, in a fixed strip just wide enough for them (e.g. "-30")
+        fig.update_yaxes(title_text="", tickfont_size=9, ticklen=3, automargin=False)
+        fig.update_layout(margin_l=24)
     if arrow_frames:
         fig.frames = arrow_frames
         fig.update_layout(updatemenus=[play_menu(current_lang, [f.name for f in arrow_frames], redraw=False)])
@@ -2688,7 +2688,7 @@ st.markdown(
     /* phones: narrower page gutters, so the maps get more of the screen */
     @media (max-width: 640px) {
         .block-container, div[data-testid="stMainBlockContainer"] {
-            padding-left: 1.0rem !important;
+            padding-left: 0.5rem !important;
             padding-right: 0.5rem !important;
         }
     }
