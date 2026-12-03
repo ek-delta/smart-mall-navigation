@@ -3154,14 +3154,13 @@ def parking_tab_body():
 
     manual = st.session_state.parking_choice is not None
     tab_entry, tab_exit = tracked_tabs([t["tab_nav_drive_to_spot"], t["tab_nav_spot_to_exit"]], "parking_view")
-    on_screen = is_visible(tab_park)
     with tab_entry:
         st.markdown(f"### {t['header_driving_to_spot']}")
-        if on_screen and is_visible(tab_entry):
+        if is_visible(tab_entry):
             show_parking_map("in", assigned_slot, curr_lang, "#2563EB", manual, accessible_flag)
     with tab_exit:
         st.markdown(f"### {t['header_leaving_spot']}")
-        if on_screen and is_visible(tab_exit):
+        if is_visible(tab_exit):
             show_parking_map("out", assigned_slot, curr_lang, "#F97316", manual, accessible_flag)
 
 with tab_park:
