@@ -1953,7 +1953,7 @@ PARKING_SIM_JS = r"""
             }
             nextArrival = t + between(C.arrival);
         }
-        if (live && !target && !you) target = pickNext(null);   // a spot came free while there was none to go to
+        if (live && !target && !you) target = pickNext(null);   
     }
 
     function find(meta) { for (var i = 0; i < gd.data.length; i++) if (gd.data[i].meta === meta) return i; return -1; }
