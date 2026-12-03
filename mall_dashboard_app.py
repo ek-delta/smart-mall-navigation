@@ -2753,6 +2753,13 @@ st.markdown(
       border: 1px solid #E65100 !important;
       color: #000000 !important;
     }
+
+    /* navigation controls: black widget labels and radio option text */
+    div[data-testid="stExpander"] [data-testid="stWidgetLabel"],
+    div[data-testid="stExpander"] [data-testid="stWidgetLabel"] p,
+    div[data-testid="stExpander"] div[data-testid="stRadio"] label p {
+      color: #000000 !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
