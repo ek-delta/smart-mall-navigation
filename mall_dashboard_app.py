@@ -10,7 +10,7 @@ import streamlit.components.v1 as components
 import plotly.graph_objects as go
 
 # ==============================================================================
-# 1. Page Config & Localization Dictionary
+# Page config and localization dictionary
 # ==============================================================================
 
 st.set_page_config(
@@ -21,17 +21,16 @@ st.set_page_config(
 )
 
 def is_mobile_browser():
-    """True for phone browsers, judged by the User-Agent. False if Streamlit is too old to expose it."""
     try:
         return "Mobi" in str(st.context.headers.get("User-Agent", ""))
     except AttributeError:
         return False
 
 IS_MOBILE = is_mobile_browser()
-MAP_2D_HEIGHT = 460 if IS_MOBILE else 640     # 2D floor plan and parking map (px)
-MAP_3D_HEIGHT = 450 if IS_MOBILE else 680     # 3D view (px)
-PHONE_MAP_WIDTH_M = 55     # phones open the 2D maps on a window this many metres wide (smaller = bigger map)
-PHONE_PX_PER_M = 5.2       # approximate on-screen scale of that window, used to size the room names
+MAP_2D_HEIGHT = 460 if IS_MOBILE else 640     
+MAP_3D_HEIGHT = 450 if IS_MOBILE else 680    
+PHONE_MAP_WIDTH_M = 55    
+PHONE_PX_PER_M = 5.2    
 
 LANG_OPTION_LABELS = {
     "English": {"English": "English", "Simplified Chinese": "Simplified Chinese", "Malay": "Malay"},
@@ -143,9 +142,9 @@ LOCALIZATION = {
         "btn_keep_start": "⏭️ Keep Current Start",
         "btn_keep_dest": "⏭️ Keep Current Destination",
         "lbl_current": "Current",
-        "footer_arch": "🏢 System Architecture: 3D Theta* Pathfinding Engine",
-        "footer_vector": "📐 Map Rendering: Plotly",
-        "footer_lang": "🌐 Localization: Multilingual Engine",
+        "footer_arch": "🏢 Routing: Theta* Pathfinding Algorithm",
+        "footer_vector": "📐 Map Renderer: Plotly",
+        "footer_lang": "🌐 Localization: Multilingual Dictionaries",
         "tab_nav_drive_to_spot": "🚗 1. Entrance to Parking Spot",
         "tab_nav_spot_to_exit": "🚪 2. Parking Spot to Exit",
         "header_driving_to_spot": "🚗 Driving to Parking Spot",
@@ -459,9 +458,7 @@ POI_TRANSLATIONS = {
     }
 }
 
-# Labels for nodes that are not named rooms (clicked points and corridor junctions)
 POINT_LABELS = {"English": "Point", "Simplified Chinese": "自选点", "Malay": "Titik"}
-# Main corridor/hub room of each floor (used to name the junction nodes along it)
 FLOOR_CORRIDOR = {0: "A_L0_Lobby", 1: "A_L1_Hallway", 2: "B_L2_Corridor", 3: "P_L3_Aisle_Main"}
 DOOR_LABELS = {
     "English": "Entry/Exit",
@@ -577,25 +574,21 @@ ROOM_POLYGONS = {
 }
 
 MULTI_CAD_NODES = {
-    # Ground Floor
     "A_L0_Entrance": (-40.0, 8.0, 0), "A_L0_Info": (-40.0, 32.0, 0), "A_L0_Lobby": (10.0, 8.0, 0),
     "Fashion Hub": (0.0, -16.0, 0), "Mega Supermarket": (0.0, 32.0, 0), "A_L0_Restroom": (41.0, 27.0, 0),
     "A_L0_Elevator": (56.0, 14.0, 0), "A_L0_Escalator": (59.0, 1.0, 0), "A_L0_Stairs": (41.0, -11.0, 0),
     "H_L0_West": (-20.0, 8.0, 0), "H_L0_East": (20.0, 8.0, 0), "H_L0_North": (0.0, 20.0, 0), "H_L0_South": (0.0, -4.0, 0),
 
-    # 1st Floor
     "A_L1_Hallway": (10.0, 8.0, 1), "Book Nook": (-15.0, -16.0, 1), "Tech Gadgets": (15.0, -16.0, 1),
     "Jewel Box": (0.0, 32.0, 1), "A_L1_Restroom": (41.0, 27.0, 1), "A_L1_Elevator": (56.0, 14.0, 1),
     "A_L1_Escalator": (59.0, 1.0, 1), "A_L1_Stairs": (41.0, -11.0, 1),
     "H_L1_West": (-20.0, 8.0, 1), "H_L1_East": (20.0, 8.0, 1), "H_L1_South_West": (-15.0, -4.0, 1), "H_L1_South_East": (15.0, -4.0, 1),
 
-    # 2nd Floor
     "B_L2_Corridor": (10.0, 8.0, 2), "VR World & Arcade": (-40.0, 8.0, 2), "Cineplex Theater": (0.0, 32.0, 2),
     "Sky Food Court": (-15.0, -16.0, 2), "Gourmet Bites": (15.0, -16.0, 2), "B_L2_Restroom": (41.0, 27.0, 2),
     "B_L2_Elevator": (56.0, 14.0, 2), "B_L2_Escalator": (59.0, 1.0, 2), "B_L2_Stairs": (41.0, -11.0, 2),
     "H_L2_West": (-20.0, 8.0, 2), "H_L2_East": (20.0, 8.0, 2), "H_L2_South_West": (-15.0, -4.0, 2), "H_L2_South_East": (15.0, -4.0, 2),
 
-    # Rooftop Parking
     "P_L3_Aisle_Main": (10.0, 8.0, 3), "P_L3_Driveway_Entrance": (-40.0, 2.0, 3), "P_L3_Driveway_Exit": (-40.0, 14.0, 3),
     "P1": (-22.5, -16.0, 3), "P2": (-7.5, -16.0, 3), "P3": (7.5, -16.0, 3), "P4": (22.5, -16.0, 3),
     "P5": (-22.5, 32.0, 3), "P6": (-7.5, 32.0, 3), "P7": (7.5, 32.0, 3), "P8": (22.5, 32.0, 3),
@@ -603,7 +596,6 @@ MULTI_CAD_NODES = {
 }
 
 MULTI_CAD_GRAPH = {
-    # Ground Floor
     "A_L0_Entrance": {"H_L0_West": 20.0, "Fashion Hub": 27.5},
     "A_L0_Info": {"H_L0_West": 28.0, "A_L0_Entrance": 24.0},
     "H_L0_West": {"A_L0_Entrance": 20.0, "A_L0_Info": 28.0, "A_L0_Lobby": 20.0, "H_L0_North": 23.3, "H_L0_South": 23.3},
@@ -618,7 +610,6 @@ MULTI_CAD_GRAPH = {
     "A_L0_Escalator": {"H_L0_East": 20.8, "A_L1_Escalator": 12.0},
     "A_L0_Stairs": {"H_L0_East": 31.2, "A_L1_Stairs": 15.0},
 
-    # 1st Floor
     "A_L1_Hallway": {"H_L1_West": 20.0, "H_L1_East": 20.0, "Jewel Box": 24.0, "H_L1_South_West": 18.0, "H_L1_South_East": 18.0},
     "H_L1_West": {"A_L1_Hallway": 20.0, "H_L1_South_West": 13.0},
     "H_L1_East": {"A_L1_Hallway": 20.0, "A_L1_Restroom": 28.0, "A_L1_Elevator": 20.8, "A_L1_Escalator": 20.8, "A_L1_Stairs": 31.2},
@@ -631,7 +622,6 @@ MULTI_CAD_GRAPH = {
     "A_L1_Escalator": {"H_L1_East": 20.8, "A_L0_Escalator": 12.0, "B_L2_Escalator": 12.0},
     "A_L1_Stairs": {"H_L1_East": 31.2, "A_L0_Stairs": 15.0, "B_L2_Stairs": 15.0},
 
-    # 2nd Floor
     "B_L2_Corridor": {"H_L2_West": 20.0, "H_L2_East": 20.0, "Cineplex Theater": 24.0, "H_L2_South_West": 18.0, "H_L2_South_East": 18.0},
     "H_L2_West": {"B_L2_Corridor": 20.0, "VR World & Arcade": 20.0, "H_L2_South_West": 13.0},
     "VR World & Arcade": {"H_L2_West": 20.0}, "Cineplex Theater": {"B_L2_Corridor": 24.0},
@@ -644,7 +634,6 @@ MULTI_CAD_GRAPH = {
     "B_L2_Escalator": {"H_L2_East": 20.8, "A_L1_Escalator": 12.0, "P_L3_Escalator": 12.0},
     "B_L2_Stairs": {"H_L2_East": 31.2, "A_L1_Stairs": 15.0, "P_L3_Stairs": 15.0},
 
-    # Rooftop Parking
     "P1": {"P_L3_Aisle_Main": 20.0}, "P2": {"P_L3_Aisle_Main": 20.0}, "P3": {"P_L3_Aisle_Main": 20.0}, "P4": {"P_L3_Aisle_Main": 20.0},
     "P5": {"P_L3_Aisle_Main": 20.0}, "P6": {"P_L3_Aisle_Main": 20.0}, "P7": {"P_L3_Aisle_Main": 20.0}, "P8": {"P_L3_Aisle_Main": 20.0},
     "P_L3_Aisle_Main": {
@@ -657,19 +646,9 @@ MULTI_CAD_GRAPH = {
     "P_L3_Escalator": {"P_L3_Aisle_Main": 35.0, "B_L2_Escalator": 12.0},
 }
 
-# The parking lot starts empty; cars then arrive and leave in the live simulation.
 PARKING_SLOTS = {f"P{i}": {"occupied": False} for i in range(1, 9)}
 
-# ------------------------------------------------------------------------------
-# Entry/exit points (doors)
-# room id -> (x, y, node the door opens onto). Each (x, y) sits on the room's
-# boundary. Each corridor runs on to x=50, so the restrooms and stairwells sit
-# alongside it like the stores (doors on the corridor-facing wall). The elevator
-# and escalator are at the east end of the corridor; the restroom, stairwell,
-# elevator and escalator are drawn enlarged so they are easy to see and tap.
-# ------------------------------------------------------------------------------
 DOORS = {
-    # Ground Floor
     "Fashion Hub": (0.0, -4.0, "H_L0_South"),
     "Mega Supermarket": (0.0, 20.0, "H_L0_North"),
     "A_L0_Entrance": (-30.0, 8.0, "H_L0_West"),
@@ -679,7 +658,6 @@ DOORS = {
     "A_L0_Stairs": (41.0, -4.0, "H_L0_End"),
     "A_L0_Restroom": (41.0, 20.0, "H_L0_End"),
 
-    # 1st Floor
     "Jewel Box": (0.0, 20.0, "A_L1_Hallway"),
     "Book Nook": (-15.0, -4.0, "H_L1_South_West"),
     "Tech Gadgets": (15.0, -4.0, "H_L1_South_East"),
@@ -688,7 +666,6 @@ DOORS = {
     "A_L1_Stairs": (41.0, -4.0, "H_L1_End"),
     "A_L1_Restroom": (41.0, 20.0, "H_L1_End"),
 
-    # 2nd Floor
     "Cineplex Theater": (0.0, 20.0, "B_L2_Corridor"),
     "VR World & Arcade": (-30.0, 8.0, "H_L2_West"),
     "Sky Food Court": (-15.0, -4.0, "H_L2_South_West"),
@@ -698,7 +675,6 @@ DOORS = {
     "B_L2_Stairs": (41.0, -4.0, "H_L2_End"),
     "B_L2_Restroom": (41.0, 20.0, "H_L2_End"),
 
-    # Rooftop Parking
     "P_L3_Driveway_Entrance": (-30.0, 2.0, "P_L3_Aisle_Main"),
     "P_L3_Driveway_Exit": (-30.0, 14.0, "P_L3_Aisle_Main"),
     "P1": (-22.5, -4.0, "P_L3_Aisle_Main"), "P2": (-7.5, -4.0, "P_L3_Aisle_Main"),
@@ -711,8 +687,6 @@ DOORS = {
 }
 
 def install_doors(nodes, graph, doors, rooms):
-    """Add a door node per room and reroute the room's same-floor links through it."""
-    # Pass 1: drop direct same-floor links of every door room (floor-to-floor links stay)
     for room_id in doors:
         z = rooms[room_id]["z"]
         for nb in list(graph.get(room_id, {})):
@@ -720,7 +694,6 @@ def install_doors(nodes, graph, doors, rooms):
                 graph[room_id].pop(nb)
                 graph.get(nb, {}).pop(room_id, None)
 
-    # Pass 2: room <-> door <-> the node the door opens onto
     for room_id, (dx, dy, link) in doors.items():
         z = rooms[room_id]["z"]
         door_id = f"{DOOR_PREFIX}{room_id}"
@@ -736,9 +709,6 @@ def install_doors(nodes, graph, doors, rooms):
         graph[door_id][link] = d_link
         graph.setdefault(link, {})[door_id] = d_link
 
-# Each corridor spans x = -30..50, so its centre node sits at x = 10 (the store rooms are centred on
-# x = 0, but the corridor is not). The edge weights written above assumed x = 0, so refresh the
-# same-floor weights of the corridor centre nodes from the real coordinates.
 for _corr in FLOOR_CORRIDOR.values():
     _cx, _cy, _cz = MULTI_CAD_NODES[_corr]
     for _nb in list(MULTI_CAD_GRAPH.get(_corr, {})):
@@ -747,7 +717,6 @@ for _corr in FLOOR_CORRIDOR.values():
             MULTI_CAD_GRAPH[_corr][_nb] = _d
             MULTI_CAD_GRAPH[_nb][_corr] = _d
 
-# Hubs at the east end of each corridor (where restroom/stairwell/lift doors meet it)
 END_HUBS = {
     "H_L0_End": ((40.0, 8.0, 0), "H_L0_East"),
     "H_L1_End": ((40.0, 8.0, 1), "H_L1_East"),
@@ -762,9 +731,6 @@ for _hub, (_xyz, _anchor) in END_HUBS.items():
 
 install_doors(MULTI_CAD_NODES, MULTI_CAD_GRAPH, DOORS, ROOM_POLYGONS)
 
-# Remove the old loop that redirected Door_A_L0_Info to Door_A_L0_Entrance
-# A door that opens onto another room's centre node (Info -> Entrance) would force the route through
-# that centre. Join it straight to the other room's door instead (the centre link stays as a fallback).
 for _room, (_dx, _dy, _link) in list(DOORS.items()):
     _a, _b = f"{DOOR_PREFIX}{_room}", f"{DOOR_PREFIX}{_link}"
     if _b in MULTI_CAD_NODES:
@@ -774,10 +740,6 @@ for _room, (_dx, _dy, _link) in list(DOORS.items()):
         MULTI_CAD_GRAPH[_a][_b] = _d
         MULTI_CAD_GRAPH[_b][_a] = _d
 
-# The graph only links each corridor point to the corridor's centre node, so every route between two
-# doors/junctions bent at that centre. The corridor is one open rectangle, so any two points inside
-# it can see each other: join every pair of walkable points (hubs and doors that lie in or on the
-# corridor) directly. Room-centre nodes (the ones that have a door) are not walkable points.
 def _in_corridor(xy, poly):
     xs, ys = [c[0] for c in poly], [c[1] for c in poly]
     return min(xs) - 1e-6 <= xy[0] <= max(xs) + 1e-6 and min(ys) - 1e-6 <= xy[1] <= max(ys) + 1e-6
@@ -794,7 +756,7 @@ for _z, _corr in FLOOR_CORRIDOR.items():
             MULTI_CAD_GRAPH.setdefault(_b, {})[_a] = _d
 
 # ==============================================================================
-# 2. Dynamic Line of Sight & Routing Logic
+# Line of sight and routing logic    
 # ==============================================================================
 
 def extract_wall_segments(room_polygons):
@@ -830,7 +792,6 @@ def has_line_of_sight_3d(node_a, node_b, node_coords, wall_segments):
     return True
 
 def find_room_at(px, py, pz):
-    """Return the id of the room polygon on floor pz that contains point (px, py), or None."""
     for room_id, info in ROOM_POLYGONS.items():
         if int(info["z"]) != int(pz):
             continue
@@ -919,7 +880,7 @@ def use_doors_for_room_stops(sequence, node_coords):
     return out
 
 # ==============================================================================
-# 3. Pathfinding Engine (Theta*)
+# Theta* routing algorithm    
 # ==============================================================================
 
 def euclidean_distance_3d(node_a, node_b, node_coords):
@@ -950,8 +911,6 @@ def theta_star_3d(start, goal, graph, node_coords, accessible_only=False):
 
         for neighbor, weight in graph.get(current, {}).items():
             if neighbor not in node_coords: continue
-            # Accessible mode only forbids *changing floor* by stairs/escalator; the stairwell and
-            # escalator rooms themselves (and their doors) can still be reached on the same floor.
             if (accessible_only and ("Stairs" in neighbor or "Escalator" in neighbor)
                     and node_coords[neighbor][2] != node_coords[current][2]): continue
 
@@ -976,28 +935,26 @@ def theta_star_3d(start, goal, graph, node_coords, accessible_only=False):
     return None
 
 # ==============================================================================
-# 4. Map Rendering (Plotly 2D, Plotly 3D, Plotly Rooftop Parking)
+# Map rendering (Plotly 2D, 3D, rooftop parking lot)           
 # ==============================================================================
 
 def room_label(room_id, lang):
-    """Room name with exactly one emoji (names usually carry their own; add one only if missing)."""
     name = POI_TRANSLATIONS.get(lang, {}).get(room_id, room_id)
     has_emoji = bool(name) and ord(name[0]) >= 0x1F000
     return name if has_emoji else f"{get_location_icon(room_id)}{name}"
 
-LABEL_MAX_PX = 16        # largest room-name font (px)
-LABEL_MIN_PX = 8         # smallest room-name font (px) before the text is allowed to overflow
-LABEL_PX_PER_M = 6.5     # approximate on-screen pixels per metre at the default zoom
-LABEL_FILL = 0.88        # share of the room's width/height the text may occupy
+LABEL_MAX_PX = 16        
+LABEL_MIN_PX = 8        
+LABEL_PX_PER_M = 6.5     
+LABEL_FILL = 0.88        
 
 def _glyph_w(ch, size):
-    """Approximate rendered width (px) of one character at font `size`."""
     o = ord(ch)
-    if o in (0xFE0F, 0xFE0E, 0x200D):     # variation selector / joiner: zero width
+    if o in (0xFE0F, 0xFE0E, 0x200D):    
         return 0.0
-    if o >= 0x1F000:                      # emoji
+    if o >= 0x1F000:                     
         return size * 1.25
-    if o >= 0x2E80:                       # CJK
+    if o >= 0x2E80:                       
         return size * 1.0
     if ch.isupper() or ch in "mwMW@":
         return size * 0.68
@@ -1007,19 +964,16 @@ def _text_w(text, size):
     return sum(_glyph_w(c, size) for c in text)
 
 def wrap_label(text, max_w_px, size, split_words=True):
-    """Greedy word wrap of `text` to `max_w_px`; with split_words, words wider than the line are
-    split by character (CJK only). Returns the list of lines."""
     lines, cur = [], ""
     if text and ord(text[0]) >= 0x1F000:
         k = 1
-        while k < len(text) and text[k] in "\uFE0F\uFE0E\u200D":   # keep the variation selector with its emoji
+        while k < len(text) and text[k] in "\uFE0F\uFE0E\u200D":  
             k += 1
         if k < len(text) and text[k] != " ":
-            text = text[:k] + " " + text[k:]  # the leading emoji is its own word
+            text = text[:k] + " " + text[k:]  
     for word in text.split():
         while (split_words and any(ord(c) >= 0x2E80 for c in word)
                and _text_w(word, size) > max_w_px and len(word) > 1):
-            # split an over-long word (e.g. CJK text with no spaces)
             fit = ""
             for ch in word:
                 if _text_w(fit + ch, size) > max_w_px and fit:
@@ -1041,18 +995,14 @@ def wrap_label(text, max_w_px, size, split_words=True):
     return lines or [text]
 
 def fit_label_to_room(text, coords, max_px=LABEL_MAX_PX, min_px=LABEL_MIN_PX, px_per_m=LABEL_PX_PER_M):
-    """Largest font size (<= max_px) at which `text`, wrapped into the room polygon's width,
-    also fits its height. Returns (text with <br> line breaks, font size)."""
     xs, ys = [c[0] for c in coords], [c[1] for c in coords]
     w_px = (max(xs) - min(xs)) * px_per_m * LABEL_FILL
     h_px = (max(ys) - min(ys)) * px_per_m * LABEL_FILL
-    # Prefer a smaller font over breaking a word in the middle
     for size in range(int(max_px), int(min_px) - 1, -1):
         lines = wrap_label(text, w_px, size, split_words=False)
         widest = max(_text_w(l, size) for l in lines)
         if widest <= w_px and len(lines) * size * 1.2 <= h_px:
             return "<br>".join(lines), size
-    # Nothing fits: smallest font; only unspaced CJK runs are broken (a Latin word may overflow slightly)
     lines = wrap_label(text, w_px, int(min_px), split_words=True)
     return "<br>".join(lines), int(min_px)
 
@@ -1060,7 +1010,7 @@ def hex_to_rgba(hex_color, alpha=0.75):
     h = hex_color.lstrip("#")
     return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
 
-CLICK_GRID_STEP = 2.0    # metres between tap targets; larger = fewer points for the browser to draw
+CLICK_GRID_STEP = 2.0    
 
 @functools.lru_cache(maxsize=8)
 def build_click_grid(floor_z, step=CLICK_GRID_STEP):
@@ -1143,8 +1093,6 @@ def build_arrow_css():
 ROUTE_ARROW_CSS = build_arrow_css()
 
 def route_arrow_polygons(points, spacing=9.0, length=3.2, half_width=1.4):
-    """Arrowheads (closed triangles, None-separated) every `spacing` metres along a polyline,
-    each pointing in the direction of travel. Returns (xs, ys)."""
     pts = []
     for pt in points:
         if not pts or math.hypot(pt[0] - pts[-1][0], pt[1] - pts[-1][1]) > 1e-9:
@@ -1162,7 +1110,6 @@ def route_arrow_polygons(points, spacing=9.0, length=3.2, half_width=1.4):
 
     xs, ys = [], []
     for dist in offsets:
-        # find the segment that holds this distance along the route
         run = 0.0
         for (a, b), ln in zip(zip(pts, pts[1:]), seg_len):
             if run + ln >= dist:
@@ -1183,15 +1130,12 @@ PLAY_LABELS = {
     "Simplified Chinese": ("▶ 播放箭头", "⏸ 暂停"),
     "Malay": ("▶ Mainkan anak panah", "⏸ Jeda"),
 }
-HOVER_MARKER_PX_3D = 22    # same for the 3D map
-ARROW_FRAME_CYCLE = 18     # frames for an arrow to travel one arrow-spacing
-ARROW_FRAME_MS = 50        # milliseconds per frame
-ARROW_LOOPS = 40           # Plotly can't loop an animation, so the cycle is queued this many times
+HOVER_MARKER_PX_3D = 22    
+ARROW_FRAME_CYCLE = 18     
+ARROW_FRAME_MS = 50       
+ARROW_LOOPS = 40           
 
 def build_arrow_frames(points, spacing, n_frames=ARROW_FRAME_CYCLE):
-    """Arrow positions along a polyline for each frame of a looping animation.
-    Returns a list (one entry per frame) of [(position, unit_direction), ...], or None when
-    the route is too short. `points` are equal-length coordinate tuples (2D or 3D)."""
     pts = []
     for p in points:
         if not pts or math.dist(p, pts[-1]) > 1e-9:
@@ -1225,8 +1169,6 @@ def build_arrow_frames(points, spacing, n_frames=ARROW_FRAME_CYCLE):
     return frames
 
 def play_menu(lang, frame_names, x=0.01, y=0.99, redraw=True):
-    """Play / Pause buttons that run the queued arrow frames.
-    redraw=False updates only the moving trace (fast); 3D scenes need redraw=True."""
     play_lbl, pause_lbl = PLAY_LABELS.get(lang, PLAY_LABELS["English"])
     return dict(
         type="buttons", direction="left", showactive=False,
@@ -1244,7 +1186,6 @@ def play_menu(lang, frame_names, x=0.01, y=0.99, redraw=True):
     )
 
 def hover_text_lines(samples, hover):
-    """Plotly hover strings for build_route_hover samples."""
     import html as _html
     loc_lbl, rem_lbl = hover["loc_label"], hover["rem_label"]
     texts = []
@@ -1255,11 +1196,9 @@ def hover_text_lines(samples, hover):
         texts.append(line)
     return texts
 
-HOVER_BAND_M = 3.0   # 2D Plotly: the route shows its annotation within this many metres of the line
+HOVER_BAND_M = 3.0   
 
 def route_hover_band(gx, gy, samples, band_m):
-    """For every click-grid point: is it within `band_m` metres of the route, and which route
-    sample is nearest to it? Returns (in_band boolean array, nearest sample index array)."""
     import numpy as np
     gxa, gya = np.asarray(gx, dtype=float), np.asarray(gy, dtype=float)
     sx = np.array([s[1] for s in samples], dtype=float)
@@ -1268,7 +1207,7 @@ def route_hover_band(gx, gy, samples, band_m):
         return None, None
     nearest = np.empty(gxa.size, dtype=int)
     dist = np.empty(gxa.size)
-    for a in range(0, gxa.size, 2000):               # chunks keep memory small
+    for a in range(0, gxa.size, 2000):             
         b = a + 2000
         d2 = (gxa[a:b, None] - sx[None, :]) ** 2 + (gya[a:b, None] - sy[None, :]) ** 2
         k = d2.argmin(axis=1)
@@ -1277,7 +1216,6 @@ def route_hover_band(gx, gy, samples, band_m):
     return dist <= band_m, nearest
 
 def phone_x_window(x_rng, focus_x):
-    """A PHONE_MAP_WIDTH_M-wide slice of x_rng, centred on focus_x without running past either edge."""
     half = PHONE_MAP_WIDTH_M / 2
     if x_rng[1] - x_rng[0] <= 2 * half:
         return x_rng
@@ -1288,10 +1226,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                           stop_ids=None, show_dest=True, show_doors=True,
                           show_slots=False, assigned_slot=None, route_color="#EF4444", highlight=None,
                           live_cars=False):
-    """2D floor plan. The view (pan/zoom) is kept across reruns via `uirevision`,
-    so clicking a point no longer moves the map.
-    live_cars (parking map only): add empty, tagged layers (slots, counter card, car routes, cars) that
-    the in-browser traffic simulation fills in (see build_parking_html)."""
     fig = go.Figure()
     lang_dict = LOCALIZATION.get(current_lang, LOCALIZATION["English"])
     floor_z = int(active_floor_z)
@@ -1299,7 +1233,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
 
     floor_rooms = {r_id: info for r_id, info in ROOM_POLYGONS.items() if int(info["z"]) == floor_z}
 
-    # Room outlines + fills (not clickable, so clicks fall through to the grid)
     for room_id, info in floor_rooms.items():
         coords = info["coords"]
         fig.add_trace(go.Scatter(
@@ -1311,13 +1244,11 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
             hoverinfo="skip", showlegend=False,
         ))
 
-    # Room labels
     lab_x, lab_y, lab_text, lab_size = [], [], [], []
     for room_id, info in floor_rooms.items():
         if show_slots and room_id in PARKING_SLOTS:
-            continue   # drawn as a coloured slot with its own label below
+            continue  
         coords = info["coords"]
-        # Wrap the name to the room's width and shrink the font only as far as needed to fit
         wrapped, size = fit_label_to_room(room_label(room_id, current_lang), coords,
                                           px_per_m=PHONE_PX_PER_M if IS_MOBILE else LABEL_PX_PER_M)
         lab_x.append(sum(pt[0] for pt in coords) / len(coords))
@@ -1331,7 +1262,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         unselected=dict(textfont=dict(color=LABEL_COLOR)),
     ))
 
-    # Parking slots: green = free, red = taken, blue = assigned to the driver
     if show_slots:
         s_lx, s_ly, s_txt = [], [], []
         for slot_id, details in PARKING_SLOTS.items():
@@ -1345,7 +1275,7 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                 y=[cy - hh, cy - hh, cy + hh, cy + hh, cy - hh],
                 mode="lines", fill="toself", fillcolor=hex_to_rgba(col, 0.8),
                 line=dict(color=col, width=1.5), hoverinfo="skip", showlegend=False,
-                meta=f"slot:{slot_id}",          # the in-browser simulation recolours these
+                meta=f"slot:{slot_id}",         
             ))
             s_lx.append(cx); s_ly.append(cy); s_txt.append(slot_id)
         if s_lx:
@@ -1355,21 +1285,19 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                 unselected=dict(textfont=dict(color="#FFFFFF")),
             ))
 
-    # Free / taken counters, pinned to the top-right corner of the map (stays put while panning/zooming)
     if show_slots:
         n_taken = sum(1 for d in PARKING_SLOTS.values() if d["occupied"])
         n_free = len(PARKING_SLOTS) - n_taken
         card_text = (f"<b>{lang_dict['available_metric']}: {n_free}</b><br>"
                      f"<b>{lang_dict['unavailable_metric']}: {n_taken}</b>")
         fig.add_annotation(
-            name="slotcounter",          # the in-browser simulation rewrites this text
+            name="slotcounter",          
             xref="paper", yref="paper", x=0.99, y=0.99, xanchor="right", yanchor="top",
             text=card_text,
             showarrow=False, align="left", font=dict(size=11 if IS_MOBILE else 14, color="#0f172a"),
             bgcolor="rgba(255,255,255,0.95)", bordercolor="#64748B", borderwidth=1, borderpad=6,
         )
 
-    # Entry/exit points
     if show_doors:
         door_lbl = DOOR_LABELS.get(current_lang, DOOR_LABELS["English"])
         d_x, d_y, d_text = [], [], []
@@ -1387,7 +1315,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                 showlegend=False,
             ))
 
-    # Route, stops, start, destination
     arrow_frames = []
     if route_path:
         on_floor = lambda n: n in node_coords_dict and int(node_coords_dict[n][2]) == floor_z
@@ -1401,12 +1328,9 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                 mode="lines", line=dict(color=route_color, width=5),
                 hoverinfo="skip", showlegend=False,
             ))
-            # Arrowheads that travel along the route (frames are played by the Play button)
             arrow_anim = build_arrow_frames(list(zip(route_x, route_y)), 9.0)
             if arrow_anim:
                 def arrow_polys(arrows, length=3.2, half_width=1.4):
-                    # Arrowheads as filled triangles (None-separated). The direction is part of the
-                    # shape, so a frame only changes x/y and Plotly can animate it without a full redraw.
                     xs, ys = [], []
                     for (cx, cy), (ux, uy) in arrows:
                         nx, ny = -uy, ux
@@ -1461,7 +1385,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                 unselected=dict(textfont=dict(color="#15803D")),
             ))
 
-    # Ring around the start / stop / destination that is being moved
     if highlight and int(highlight[2]) == floor_z:
         fig.add_trace(go.Scatter(
             x=[highlight[0]], y=[highlight[1]], mode="markers",
@@ -1469,9 +1392,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
             hoverinfo="skip", showlegend=False,
         ))
 
-    # Empty layers for the driver's own route. The in-browser simulation (build_parking_html) fills them in
-    # when the route changes. Everything that moves (other cars, their routes, the arrowheads) is painted
-    # on a canvas over the map instead, so Plotly never has to redraw while cars drive.
     if show_slots and live_cars:
         fig.add_trace(go.Scatter(
             x=[], y=[], mode="lines", line=dict(color=route_color, width=5),
@@ -1484,8 +1404,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
                         line=dict(color="#FFFFFF", width=2)),
             hoverinfo="skip", showlegend=False, meta="mymarks",
         ))
-        # Invisible hover targets along the driver's route (filled in by the in-browser script with
-        # the place name and the distance still to go, like the route hover on the 2D map)
         fig.add_trace(go.Scatter(
             x=[], y=[], mode="markers",
             marker=dict(size=12, color="rgba(0,0,0,0)"),
@@ -1494,17 +1412,11 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
             showlegend=False, meta="myhover",
         ))
 
-    # Invisible click targets (added last)
-    gx, gy = ((), ()) if live_cars else build_click_grid(floor_z)   # ~6000 points: costly to hover over, unused here
+    gx, gy = ((), ()) if live_cars else build_click_grid(floor_z)  
     hover = None
     if route_path:
         hover = build_route_hover(route_path, node_coords_dict, floor_z, current_lang, include_remaining=show_dest)
 
-    # The click grid doubles as the hover layer. Grid points within HOVER_BAND_M metres of the route
-    # form a second trace that shows the route annotation; every other grid point stays a silent
-    # click target. The two sets never overlap, so no point can win the "closest point" contest
-    # and hide the tooltip (that contest made it flicker and leave gaps), and the hover area is
-    # an even band along the whole route.
     in_band, nearest = (None, None)
     if hover:
         in_band, nearest = route_hover_band(gx, gy, hover["samples"], HOVER_BAND_M)
@@ -1531,7 +1443,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
             hoverinfo="none", showlegend=False,
         ))
 
-    # Keep markers at full strength when a point is selected
     fig.update_traces(selected=dict(marker=dict(opacity=1)), unselected=dict(marker=dict(opacity=1)))
 
     all_pts = [pt for info in floor_rooms.values() for pt in info["coords"]]
@@ -1541,7 +1452,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
     else:
         x_rng, y_rng = [-60, 60], [-35, 55]
 
-    # Numbered axes: Plotly re-spaces the tick intervals automatically as you zoom
     axis_style = dict(
         showgrid=True, gridcolor="rgba(100,116,139,0.18)", gridwidth=1,
         zeroline=False,
@@ -1558,26 +1468,22 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         dragmode="pan",
         clickmode="event+select",
         hovermode="closest",
-        hoverdistance=60,     # look this many pixels around the mouse for a hover point (default 20)
-        uirevision=f"floor_{floor_z}",   # same value every rerun -> pan/zoom is kept
+        hoverdistance=60,     
+        uirevision=f"floor_{floor_z}",   
         xaxis=dict(range=x_rng, title=dict(text="X (m)", font=dict(size=12, color="#64748B")), **axis_style),
         yaxis=dict(range=y_rng, scaleanchor="x", scaleratio=1,
                    title=dict(text="Y (m)", font=dict(size=12, color="#64748B")), **axis_style),
     )
     if IS_MOBILE:
-        # Phones: open on a readable slice of the floor; dragging the map sideways shows the rest.
         if show_slots and assigned_slot in node_coords_dict:
             focus_x = node_coords_dict[assigned_slot][0]
         else:
-            # centre on where the route starts on this floor, decided once so the view never jumps
             starts = [node_coords_dict[n][0] for n in (route_path or [])
                       if n in node_coords_dict and int(node_coords_dict[n][2]) == floor_z]
             middle = (x_rng[0] + x_rng[1]) / 2
             focus_x = st.session_state.setdefault(f"map_focus_{floor_z}", starts[0] if starts else middle)
         fig.update_xaxes(range=phone_x_window(x_rng, focus_x))
-        # numbered axes stay at the map edges and renumber as it is dragged; compact to save width
         fig.update_xaxes(title_text="", tickfont_size=9, ticklen=3)
-        # y numbers sit outside the map, in a fixed strip just wide enough for them (e.g. "-30")
         fig.update_yaxes(title_text="", tickfont_size=9, ticklen=3, automargin=False)
         fig.update_layout(margin_l=24)
     if arrow_frames:
@@ -1585,7 +1491,6 @@ def render_2d_plotly_view(active_floor_z, route_path=None, node_coords_dict=MULT
         fig.update_layout(updatemenus=[play_menu(current_lang, [f.name for f in arrow_frames], redraw=False)])
     return fig
 
-# Soft, translucent grid for the 3D scene (same tone as the 2D map grid)
 GRID3D = dict(gridcolor="rgba(100,116,139,0.18)", zerolinecolor="rgba(100,116,139,0.18)",
               linecolor="rgba(100,116,139,0.35)", showgrid=True, gridwidth=1)
 
@@ -1736,8 +1641,6 @@ def render_3d_isometric_view(route_path=None, node_coords=None, current_lang="En
     )
     return fig, arrow3d_payload
 
-# Plotly can lose a pinch / scroll zoom when it redraws the 3D scene (switching between pan and rotate,
-# or moving the arrows) if the zoom was never written back to the layout. Copy the live camera first.
 KEEP_3D_VIEW_JS = r"""
 (function () {
     var gd = document.getElementById('{plot_id}');
@@ -1749,7 +1652,6 @@ KEEP_3D_VIEW_JS = r"""
         gd.layout.scene = gd.layout.scene || {};
         gd.layout.scene.camera = cam;
     };
-    // capture phase: runs before the toolbar button's own click handler redraws the scene
     document.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('.modebar-btn')) window.keep3dView();
     }, true);
@@ -1807,11 +1709,6 @@ def render_3d_html(fig, payload, lang="English", height=MAP_3D_HEIGHT):
     return '<style>html,body{background:transparent !important;margin:0;}</style>' + bar + body
 
 def show_parking_map(view, assigned_slot, lang, route_color, manual, accessible):
-    """Rooftop parking map: the 2D Plotly map (pan, scroll-zoom, numbered axes, toolbar Autoscale / Reset
-    axes) with the live traffic simulation, the driver's route (with travelling arrowheads), the route
-    summary, the written directions and the "Finish parking" button, all running in the browser.
-    The map is a standalone page, so it cannot report clicks; the spot is chosen with the dropdown.
-    view: 'in' = entrance -> spot, 'out' = spot -> exit ramp."""
     fig = render_2d_plotly_view(
         3, route_path=None, node_coords_dict=MULTI_CAD_NODES, current_lang=lang,
         show_dest=True, show_doors=True, show_slots=True, assigned_slot=assigned_slot,
@@ -1827,10 +1724,6 @@ HOVER_LABELS = {
 }
 
 def build_route_hover(path, node_coords, floor_z, lang="English", include_remaining=True, step=1.0):
-    """Samples along the part of the route on `floor_z`, one about every `step` metres:
-    [lat, lng, place name, metres still to walk to the end of the whole route].
-    The remaining distance counts the entire route (other floors too), measured the same
-    way as the route summary (15 m for each floor change)."""
     path = dedupe_path(path, node_coords)
     if len(path) < 2:
         return None
@@ -1848,7 +1741,6 @@ def build_route_hover(path, node_coords, floor_z, lang="English", include_remain
         room_id = find_room_at(x, y, floor_z)
         if room_id:
             return POI_TRANSLATIONS.get(lang, {}).get(room_id, room_id).split("(")[0].strip()
-        # not inside any room polygon: use the nearer end of this leg
         near = a if math.hypot(x - node_coords[a][0], y - node_coords[a][1]) <= \
                     math.hypot(x - node_coords[b][0], y - node_coords[b][1]) else b
         return get_node_display_name(near, lang, node_coords)
@@ -1873,30 +1765,24 @@ def build_route_hover(path, node_coords, floor_z, lang="English", include_remain
         return None
     loc_lbl, rem_lbl = HOVER_LABELS.get(lang, HOVER_LABELS["English"])
     return {"samples": samples, "loc_label": loc_lbl, "rem_label": rem_lbl if include_remaining else None}
+    
+# ======================================================
+# Parking simulation
+# ======================================================
 
-# ==============================================================================
-# 4b. Live parking simulation: other cars drive in, park and leave at random times.
-#     The simulation runs in the browser (JavaScript inside the map's own page), so the map is never
-#     redrawn by Streamlit while the cars move. Python only supplies the starting occupancy, the routes
-#     and a random seed, which makes the simulation a pure function of time: the entrance map and the
-#     exit map (two separate pages) always show the same cars.
-# ==============================================================================
-
-SIM_CAR_SPEED_MPS = 5.0            # driving speed on the roof (metres per second)
-SIM_ARRIVAL_S = (6.0, 16.0)        # random gap between two new cars
-SIM_DWELL_S = (25.0, 75.0)         # how long a car that just parked stays
-SIM_INITIAL_DWELL_S = (8.0, 60.0)  # time left for cars already parked when the simulation starts
-SIM_WARN_LEAD_S = 8.0              # warn this long before a car pulls out
-SIM_DROP_CHANCE = 0.45             # chance that a newly arriving car only drops passengers off (no parking)
-SIM_DROP_DWELL_S = (7.0, 14.0)     # how long a drop-off car waits before driving to the exit ramp
-# Drop-off points: the entry/exit door of the stairwell, escalator and elevator on the rooftop
+SIM_CAR_SPEED_MPS = 5.0           
+SIM_ARRIVAL_S = (6.0, 16.0)      
+SIM_DWELL_S = (25.0, 75.0)        
+SIM_INITIAL_DWELL_S = (8.0, 60.0)  
+SIM_WARN_LEAD_S = 8.0            
+SIM_DROP_CHANCE = 0.45             
+SIM_DROP_DWELL_S = (7.0, 14.0)     
 SIM_DROP_POINTS = {"Door_P_L3_Stairs": "P_L3_Stairs", "Door_P_L3_Escalator": "P_L3_Escalator",
                    "Door_P_L3_Elevator": "P_L3_Elevator"}
-PARKING_IFRAME_H = 610 + MAP_2D_HEIGHT   # map + button bar 50, banner 74, activity 108, route panel 350, margins
+PARKING_IFRAME_H = 610 + MAP_2D_HEIGHT 
 
 @functools.lru_cache(maxsize=None)
 def car_route_pts(kind, slot):
-    """(x, y) points of a car's route. 'in' = entrance ramp -> spot, 'out' = spot -> exit ramp."""
     a, b = ("P_L3_Driveway_Entrance", slot) if kind == "in" else (slot, "P_L3_Driveway_Exit")
     nodes = theta_star_3d(a, b, MULTI_CAD_GRAPH, MULTI_CAD_NODES) or [a, b]
     pts = []
@@ -1918,15 +1804,12 @@ def _route_pts(nodes):
 
 @functools.lru_cache(maxsize=None)
 def slot_plan(slot, accessible, lang):
-    """Everything the map needs to guide the driver to / from one spot, so the browser can switch to
-    another spot without asking Python: the route polyline, its length and its written directions
-    for both ways ('in' = entrance -> spot, 'out' = spot -> exit). None when the spot can't be reached."""
     inn = theta_star_3d(PARKING_ENTRANCE, slot, MULTI_CAD_GRAPH, MULTI_CAD_NODES, accessible_only=accessible)
     if not inn:
         return None
     out = theta_star_3d(slot, PARKING_EXIT, MULTI_CAD_GRAPH, MULTI_CAD_NODES, accessible_only=accessible) \
           or [slot, PARKING_EXIT]
-    plan = {"dist": round(path_length(inn, MULTI_CAD_NODES), 1)}     # drive distance from the entrance
+    plan = {"dist": round(path_length(inn, MULTI_CAD_NODES), 1)}     
     for key, path in (("in", inn), ("out", out)):
         path = dedupe_path(path, MULTI_CAD_NODES)
         summ = compute_route_summary(path, MULTI_CAD_NODES, lang=lang)
@@ -1939,17 +1822,16 @@ PARKING_SIM_JS = r"""
 (function () {
     var gd = document.getElementById('{plot_id}');
     var C = __CFG__, L = C.labels;
-    var DT = 0.1;                                    // simulation step (s)
-    var T0 = Math.min(C.t0, Date.now());             // when the simulation clock started (never in the future)
+    var DT = 0.1;                                  
+    var T0 = Math.min(C.t0, Date.now());            
 
-    // seeded random numbers: the same seed gives the same traffic in every page
     function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0;
         var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
         return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     var rand = rng(C.seed);
     function between(r) { return r[0] + (r[1] - r[0]) * rand(); }
     function plen(p) { var s = 0; for (var i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]); return s; }
-    function split(p, d) {                           // point d metres along p, and the rest of p after it
+    function split(p, d) {                           
         var run = 0;
         for (var i = 1; i < p.length; i++) {
             var a = p[i-1], b = p[i], sg = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1959,7 +1841,7 @@ PARKING_SIM_JS = r"""
         }
         var e = p[p.length - 1]; return {pos: e, rest: [e]};
     }
-    function dirAt(p, d) {                           // point and unit direction d metres along p
+    function dirAt(p, d) {                         
         var run = 0;
         for (var i = 1; i < p.length; i++) {
             var a = p[i-1], b = p[i], sg = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1973,16 +1855,14 @@ PARKING_SIM_JS = r"""
     function plain(s) { return s.replace(/\*\*/g, ''); }
     function fill(s, o) { for (var k in o) s = s.split('{' + k + '}').join(o[k]); return s; }
     function el(id) { return document.getElementById(id); }
-    // The page elements are looked up when needed: this script runs as soon as the map is drawn, which can
-    // be before the browser has read the elements that come after the map (activity list, route panel).
     var shown = {};
     function setHtml(id, html) { var e = el(id); if (e && shown[id] !== html) { shown[id] = html; e.innerHTML = html; } }
 
-    // ---- simulation state ----
+     
     var ids = Object.keys(C.slots), dropIds = Object.keys(C.drops), occ = {}, cars = [], log = [], t = 0, live = false;
-    var target = null;                               // the spot the driver is being guided to (set once the page is live)
-    var you = null;                                  // the spot the driver has finished parking in
-    var notice = null;                               // {text, kind, until}: last "your spot was taken" message
+    var target = null;                             
+    var you = null;                                  
+    var notice = null;                               
     ids.forEach(function (s) {
         occ[s] = C.slots[s].occupied;
         if (occ[s]) cars.push({state: 'parked', slot: s, leaveAt: between(C.initDwell), warned: false});
@@ -1990,17 +1870,13 @@ PARKING_SIM_JS = r"""
     var nextArrival = between(C.arrival);
     function addLog(k, s) { log.push([k, s]); if (log.length > 30) log.shift(); }
 
-    var chan = null;                                 // lets the entrance map and the exit map share "finish parking"
+    var chan = null;                              
     try { chan = new BroadcastChannel('parking-sim-' + C.seed); } catch (e) { chan = null; }
 
-    // The map is removed while its tab is hidden, so the driver's status is saved in the browser. It only
-    // applies to the same choice in the dropdown: picking another spot starts afresh.
     var KEY = 'parking-sim-' + C.seed, CHOICE = C.manual ? 'spot:' + C.assigned : 'nearest';
     function save() { try { sessionStorage.setItem(KEY, JSON.stringify({choice: CHOICE, target: target, you: you})); } catch (e) {} }
     function load() { try { var v = JSON.parse(sessionStorage.getItem(KEY)); return v && v.choice === CHOICE ? v : null; } catch (e) { return null; } }
 
-    // The next best free spot after `lost`: nearest to the entrance when the driver took the suggested spot,
-    // nearest to the lost spot when the driver had picked one by hand.
     function pickNext(lost) {
         var free = ids.filter(function (s) { return !occ[s] && C.slots[s].plan; });
         if (!free.length) return null;
@@ -2015,14 +1891,14 @@ PARKING_SIM_JS = r"""
         });
         return free[0];
     }
-    function lose(old) {                             // another car took the driver's spot
+    function lose(old) {                             
         target = pickNext(old);
         addLog('taken', old);
         var msg = target ? fill(L.taken, {old: old, 'new': target}) : fill(L.nospot, {old: old});
         notice = {text: msg, kind: target ? 'info' : 'bad', until: t + 12};
         if (live) toast(plain(msg));
     }
-    function finishAt(slot, local) {                 // the driver parked: mark the spot as occupied
+    function finishAt(slot, local) {              
         if (!slot || you) return;
         you = slot; target = null; occ[slot] = true;
         cars = cars.filter(function (c) { return !((c.state === 'arriving' || c.state === 'parked') && c.slot === slot); });
@@ -2064,8 +1940,8 @@ PARKING_SIM_JS = r"""
             }
         }
         if (t >= nextArrival) {
-            var isDrop = rand() < C.dropChance;                          // some cars only drop passengers off
-            var free = ids.filter(function (s) { return !occ[s]; });     // the driver's spot is fair game too
+            var isDrop = rand() < C.dropChance;                        
+            var free = ids.filter(function (s) { return !occ[s]; });     
             if (isDrop && dropIds.length) {
                 var did = dropIds[Math.floor(rand() * dropIds.length)], din = C.drops[did]['in'];
                 cars.push({state: 'arriving', drop: true, dropId: did, route: din, t0: t, dur: plen(din) / C.speed});
@@ -2080,11 +1956,6 @@ PARKING_SIM_JS = r"""
         if (live && !target && !you) target = pickNext(null);   // a spot came free while there was none to go to
     }
 
-    // ---- drawing ----
-    // Everything that moves (other cars, their routes, the arrowheads on your route) is painted on a
-    // transparent <canvas> laid over the map, so Plotly never has to redraw while things move and pan / zoom
-    // stay smooth. Plotly itself is only touched when something changes: slot colours, the counter card
-    // and your route.
     function find(meta) { for (var i = 0; i < gd.data.length; i++) if (gd.data[i].meta === meta) return i; return -1; }
     var slotIdx = ids.map(function (s) { return find('slot:' + s); });
     var myRouteIdx = find('myroute'), marksIdx = find('mymarks'), hoverIdx = find('myhover');
@@ -2100,7 +1971,7 @@ PARKING_SIM_JS = r"""
     host.style.position = 'relative';
     host.appendChild(cv);
 
-    function fitCanvas() {                            // keep the canvas exactly over the map, sharp on hi-dpi screens
+    function fitCanvas() {                           
         var dpr = window.devicePixelRatio || 1, w = gd.clientWidth, h = gd.clientHeight;
         if (cv._w !== w || cv._h !== h || cv._d !== dpr) {
             cv._w = w; cv._h = h; cv._d = dpr;
@@ -2110,7 +1981,7 @@ PARKING_SIM_JS = r"""
         cv.style.left = gd.offsetLeft + 'px'; cv.style.top = gd.offsetTop + 'px';
         return dpr;
     }
-    function mapper() {                               // map coordinates (m) -> pixels, following the map's current pan / zoom
+    function mapper() {                              
         var fl = gd._fullLayout, xa = fl && fl.xaxis, ya = fl && fl.yaxis;
         if (!xa || !ya || !xa.range || !ya.range || !xa._length || !ya._length) return null;
         var xr = xa.range, yr = ya.range;
@@ -2128,7 +1999,7 @@ PARKING_SIM_JS = r"""
         setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 5000);
     }
 
-    function carList(now) {                           // the cars to draw right now
+    function carList(now) {                          
         var list = [];
         cars.forEach(function (c) {
             if (c.state === 'arriving' || c.state === 'leaving') {
@@ -2152,7 +2023,6 @@ PARKING_SIM_JS = r"""
         g2.clearRect(0, 0, cv._w || 0, cv._h || 0);
         var M = mapper();
         if (!M) return;
-        // dotted routes still to drive
         g2.lineWidth = 3; g2.lineCap = 'round'; g2.setLineDash([3, 6]);
         list.forEach(function (c) {
             if (c.rest.length < 2) return;
@@ -2161,7 +2031,6 @@ PARKING_SIM_JS = r"""
             g2.stroke();
         });
         g2.setLineDash([]);
-        // arrowheads travelling along your route (a triangle every 9 m, 6 m/s)
         if (myRoute && myRoute.length > 1) {
             var total = plen(myRoute), len = 3.2, hw = 1.4;
             g2.fillStyle = '#FFFFFF'; g2.strokeStyle = '#B91C1C'; g2.lineWidth = 1.5; g2.lineJoin = 'round';
@@ -2175,14 +2044,13 @@ PARKING_SIM_JS = r"""
                 g2.fill(); g2.stroke();
             }
         }
-        // cars, and the countdown above a car that is about to leave
         g2.textAlign = 'center'; g2.textBaseline = 'middle';
         list.forEach(function (c) {
             var X = M.x(c.pos[0]), Y = M.y(c.pos[1]);
             g2.beginPath(); g2.arc(X, Y, 12, 0, 2 * Math.PI);
             g2.fillStyle = COL[c.kind]; g2.fill(); g2.lineWidth = 2; g2.strokeStyle = '#FFFFFF'; g2.stroke();
             g2.font = '15px sans-serif'; g2.fillStyle = '#0f172a'; g2.fillText(c.kind === 'drop' ? '🚕' : '🚗', X, Y + 1);
-            if (c.ring) {                                   // a car that is dropping passengers off: pulsing ring + place name
+            if (c.ring) {                                   
                 var pulse = 18 + 4 * Math.sin(now * 5);
                 g2.beginPath(); g2.arc(X, Y, pulse, 0, 2 * Math.PI);
                 g2.lineWidth = 3; g2.strokeStyle = COL.drop; g2.stroke();
@@ -2208,12 +2076,12 @@ PARKING_SIM_JS = r"""
         });
         return h;
     }
-    function currentPlan() {                          // which spot's route is shown, and that route
+    function currentPlan() {                          
         var mine = you || target, slot = C.view === 'out' ? mine : target;
         return {slot: slot, plan: slot && C.slots[slot].plan ? C.slots[slot].plan[C.view] : null};
     }
     function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function roomAt(x, y) {                           // name of the room polygon that contains (x, y)
+    function roomAt(x, y) {                          
         for (var r = 0; r < C.rooms.length; r++) {
             var cs = C.rooms[r].coords, inside = false;
             for (var i = 0, j = cs.length - 1; i < cs.length; j = i++) {
@@ -2224,7 +2092,7 @@ PARKING_SIM_JS = r"""
         }
         return C.fallbackName;
     }
-    function hoverSamples(route) {                    // a hover point about every metre along the route
+    function hoverSamples(route) {                   
         var hx = [], hy = [], ht = [], total = plen(route), run = 0;
         for (var i = 1; i < route.length; i++) {
             var a = route[i-1], b = route[i], sg = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -2240,7 +2108,7 @@ PARKING_SIM_JS = r"""
         }
         return {x: hx, y: hy, t: ht};
     }
-    function syncRoute() {                            // your route on the map: redrawn only when it changes
+    function syncRoute() {                            
         var cp = currentPlan(), key = (cp.slot || '-') + '|' + (you ? 'p' : 'd');
         if (key === lastPlan) return;
         lastPlan = key;
@@ -2260,7 +2128,7 @@ PARKING_SIM_JS = r"""
         shown['sim-plan'] = null;
     }
 
-    function updateUi(now, list) {                    // everything that is not animation, a few times a second
+    function updateUi(now, list) {                   
         save();
         setHtml('sim-plan', planHtml(currentPlan().plan));
 
@@ -2271,7 +2139,6 @@ PARKING_SIM_JS = r"""
             if (c.exiting) dropOut.push(c.place);
         });
 
-        // slot colours: blue = the driver's spot, navy = parked there
         var fc = [], lc = [];
         ids.forEach(function (s) {
             var col = s === you ? '#1E3A8A' : (s === target ? '#2563EB' : (soon[s] ? '#F59E0B' : (occ[s] ? '#DC2626' : '#16A34A')));
@@ -2280,13 +2147,11 @@ PARKING_SIM_JS = r"""
         var sig = lc.join();
         if (sig !== lastSlots) { lastSlots = sig; Plotly.restyle(gd, {fillcolor: fc, 'line.color': lc}, slotIdx); }
 
-        // counter card in the corner of the map
         var taken = ids.filter(function (s) { return occ[s]; }).length;
         var card = '<b>' + L.available + ': ' + (ids.length - taken) + '</b><br><b>' + L.unavailable + ': ' + taken + '</b>'
                  + (nSoon ? '<br><b>' + L.soon + ': ' + nSoon + '</b>' : '');
         if (card !== lastCard && cardIdx >= 0) { lastCard = card; var u = {}; u['annotations[' + cardIdx + '].text'] = card; Plotly.relayout(gd, u); }
 
-        // finish button + status line
         var fb = el('sim-finish');
         if (fb) {
             if (!finishBound) { finishBound = true; fb.onclick = function () { finishAt(target, true); lastUi = -1; }; }
@@ -2295,7 +2160,6 @@ PARKING_SIM_JS = r"""
         setHtml('sim-status', md(you ? fill(L.parked, {slot: you})
                                  : (target ? fill(L.yourSpot, {spot: C.slots[target].icon + ' ' + target}) : L.nofree)));
 
-        // banner: your-spot notice first, then the warnings about cars that are about to leave
         var bh = '';
         if (notice && now < notice.until) {
             var nc = {info: ['#DBEAFE', '#1E3A8A', '#3B82F6'], ok: ['#DCFCE7', '#14532D', '#22C55E'], bad: ['#FEE2E2', '#7F1D1D', '#EF4444']}[notice.kind];
@@ -2312,7 +2176,7 @@ PARKING_SIM_JS = r"""
         setHtml('sim-activity', '<b>' + L.activity + '</b><br>' + log.slice(-5).reverse().map(function (e) { return fill(L['ev_' + e[0]], {slot: e[1]}); }).join('<br>'));
     }
 
-    function catchUp() {                              // run the simulation up to the present moment
+    function catchUp() {                           
         var target_t = (Date.now() - T0) / 1000, n = 0;
         while (t + DT <= target_t && n++ < 400000) tick();
         return target_t;
@@ -2323,23 +2187,20 @@ PARKING_SIM_JS = r"""
             syncRoute();
             draw(list, now);
             if (now - lastUi >= 0.25) { lastUi = now; updateUi(now, list); }
-        } catch (e) { if (window.console) console.error('parking simulation', e); }   // never stop the animation
+        } catch (e) { if (window.console) console.error('parking simulation', e); }   
     }
     function loop() { frame(); window.requestAnimationFrame(loop); }
 
     catchUp(); live = true;
-    // The page is reloaded whenever you pick a spot, and the traffic is replayed from time 0. The choice
-    // only counts from *now*, so apply it here instead of at time 0 (otherwise a car that parked there
-    // earlier in the replay would silently swap your spot for another one).
     var saved = load();
-    if (saved && C.slots[saved.you]) { finishAt(saved.you, false); notice = null; log.pop(); }   // already parked
-    else if (saved && C.slots[saved.target] && C.slots[saved.target].plan) {                    // still guiding
+    if (saved && C.slots[saved.you]) { finishAt(saved.you, false); notice = null; log.pop(); }   
+    else if (saved && C.slots[saved.target] && C.slots[saved.target].plan) {                   
         if (!occ[saved.target]) target = saved.target; else lose(saved.target);
     }
     else if (C.assigned && !occ[C.assigned] && C.slots[C.assigned].plan) target = C.assigned;
-    else if (C.assigned && C.manual) lose(C.assigned);      // chosen spot is taken right now: next nearest free one
+    else if (C.assigned && C.manual) lose(C.assigned);     
     else target = pickNext(null);
-    if (window.requestAnimationFrame) window.requestAnimationFrame(loop);    // registered first, so nothing can prevent it
+    if (window.requestAnimationFrame) window.requestAnimationFrame(loop);   
     else setInterval(frame, 40);
     frame();
     if (window.ResizeObserver) new ResizeObserver(function () { Plotly.Plots.resize(gd); }).observe(document.body);
@@ -2347,10 +2208,6 @@ PARKING_SIM_JS = r"""
 """
 
 def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, height=MAP_2D_HEIGHT):
-    """Rooftop parking map as a standalone page (for st.components.v1.html). The traffic simulation, the
-    driver's route and the "finish parking" button all run in this page's JavaScript and move things with
-    Plotly.restyle, so the map is never redrawn by Streamlit: no reload, and pan / zoom are never reset.
-    view: 'in' (entrance -> spot) or 'out' (spot -> exit ramp)."""
     lab = LOCALIZATION.get(lang, LOCALIZATION["English"])
     slots = {}
     for slot_id, details in PARKING_SLOTS.items():
@@ -2369,7 +2226,7 @@ def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, heigh
     cfg = {
         "drops": drops, "dropChance": SIM_DROP_CHANCE, "dropDwell": list(SIM_DROP_DWELL_S),
         "slots": slots, "assigned": assigned_slot, "manual": bool(manual), "view": view,
-        "seed": int(st.session_state.get("sim_seed", 1)), "t0": int(st.session_state.sim_t0 * 1000),   # fixed start time (ms): same page every rerun
+        "seed": int(st.session_state.get("sim_seed", 1)), "t0": int(st.session_state.sim_t0 * 1000),   
         "speed": SIM_CAR_SPEED_MPS, "arrival": list(SIM_ARRIVAL_S), "dwell": list(SIM_DWELL_S),
         "initDwell": list(SIM_INITIAL_DWELL_S), "warn": SIM_WARN_LEAD_S,
         "rooms": [{"name": POI_TRANSLATIONS.get(lang, {}).get(r_id, r_id).split("(")[0].strip(),
@@ -2419,14 +2276,13 @@ def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, heigh
             + '<div id="sim-plan"></div>')
 
 # ==============================================================================
-# 5. Helpers, Parking Allocation & Navigation Directions
+# Helpers, parking allocation and directions          
 # ==============================================================================
 
 def path_length(path, nodes):
     return sum(euclidean_distance_3d(a, b, nodes) for a, b in zip(path, path[1:]))
 
 def find_nearest_available_parking(entrance_node, graph, nodes, availability_map, accessible_only=False):
-    """availability_map maps spot id -> is_occupied (True means taken)."""
     available_spots = [spot for spot, is_occupied in availability_map.items() if not is_occupied]
     if not available_spots: return None, [], []
 
@@ -2445,7 +2301,6 @@ def find_nearest_available_parking(entrance_node, graph, nodes, availability_map
     return best_spot, best_entry_path, best_exit_path
 
 def describe_point(x, y, z, lang):
-    """Name of the POI/room that a clicked map point falls in, or None."""
     room_id = find_room_at(x, y, z)
     if not room_id:
         return None
@@ -2679,13 +2534,12 @@ def render_direction_steps(steps, step_label):
         st.divider()
 
 # ==============================================================================
-# 6. UI Styling & Navigation Tabs
+# UI styling and application tabs
 # ==============================================================================
 
 st.markdown(
     """
     <style>
-    /* phones: narrower page gutters, so the maps get more of the screen */
     @media (max-width: 640px) {
         .block-container, div[data-testid="stMainBlockContainer"] {
             padding-left: 0.5rem !important;
@@ -2693,12 +2547,10 @@ st.markdown(
         }
     }
 
-    /* top header bar */
     header[data-testid="stHeader"] {
         background-color: #D32F2F !important; /* Deep Red */
     }
 
-    /* sidebar */
     section[data-testid="stSidebar"] {
         background-color: #EB9334 !important; /* Orange */
     }
@@ -2728,7 +2580,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# expander styling (used on the Home and Mall Map tabs)
 st.markdown(
     """
     <style>
@@ -2754,7 +2605,6 @@ st.markdown(
       color: #000000 !important;
     }
 
-    /* navigation controls: black widget labels and radio option text */
     div[data-testid="stExpander"] [data-testid="stWidgetLabel"],
     div[data-testid="stExpander"] [data-testid="stWidgetLabel"] p,
     div[data-testid="stExpander"] div[data-testid="stRadio"] label p {
@@ -2787,18 +2637,16 @@ lang_now = st.session_state.lang
 
 home_tab_title = {"English": "🏠 Home", "Simplified Chinese": "🏠 首页", "Malay": "🏠 Utama"}.get(lang_now, "🏠 Home")
 def tracked_tabs(labels, key):
-    """st.tabs that report which tab is on screen, so the hidden ones can skip drawing (Streamlit 1.55+)."""
     old, current = st.session_state.get(f"{key}_labels"), st.session_state.get(key)
-    if old and old != labels and current in old:      # the language changed: stay on the same tab
+    if old and old != labels and current in old:      
         st.session_state[key] = labels[old.index(current)]
     st.session_state[f"{key}_labels"] = labels
     try:
         return st.tabs(labels, key=key, on_change="rerun")
-    except TypeError:                                 # older Streamlit: no tab state, so draw everything
+    except TypeError:                                
         return st.tabs(labels)
 
 def is_visible(tab):
-    """False only when Streamlit says the tab is hidden (`open` is None or missing if it can't tell)."""
     return getattr(tab, "open", None) is not False
 
 tab_home, tab_map, tab_dir, tab_park = tracked_tabs(
@@ -2817,7 +2665,7 @@ with st.sidebar:
         st.rerun()
 
 # ------------------------------------------------------------------------------
-# Home Tab
+# Home tab
 # ------------------------------------------------------------------------------
 with tab_home:
     if is_visible(tab_home):
@@ -2873,7 +2721,6 @@ with tab_home:
             st.info("No store categories defined.")
 
 def _point_xyz(value):
-    """Where the marker of a start / stop / destination is drawn: a room's marker sits on its door."""
     if isinstance(value, tuple):
         return value
     return MULTI_CAD_NODES.get(f"{DOOR_PREFIX}{value}", MULTI_CAD_NODES.get(value))
@@ -2948,12 +2795,11 @@ def handle_map_click(raw_point, pin_offset=0.0):
     st.rerun()
 
 # ------------------------------------------------------------------------------
-# Mall Map Tab
+# Mall map tab
 # ------------------------------------------------------------------------------
 CUSTOM_OPTION = "__CUSTOM_POINT__"
 
 with tab_map:
-    # Migrate any legacy plain-string waypoints into {"id", "value"} objects
     if st.session_state.waypoints and not isinstance(st.session_state.waypoints[0], dict):
         migrated_wps = []
         for raw_wp in st.session_state.waypoints:
@@ -2964,7 +2810,6 @@ with tab_map:
     room_options = list(ROOM_POLYGONS.keys())
 
     def location_selectbox(label, session_key, fallback_index):
-        """Selectbox for a start/destination that may currently be a clicked map point."""
         current = st.session_state[session_key]
         is_custom = isinstance(current, tuple)
         options = ([CUSTOM_OPTION] if is_custom else []) + room_options
@@ -2990,7 +2835,6 @@ with tab_map:
         with col_dest:
             location_selectbox(t["dest_loc"], "selected_dest", len(room_options) - 1)
 
-        # ---- Intermediate stops (manual rooms or clicked points) ----
         if st.session_state.waypoints:
             st.markdown(t["intermediate_stops"])
 
@@ -3061,8 +2905,6 @@ with tab_map:
 
         extracted_waypoints = [wp["value"] for wp in st.session_state.waypoints]
 
-        # While picking on the map the destination isn't chosen yet, so the
-        # route ends at the last clicked point instead of a stale destination.
         if st.session_state.map_pick_mode:
             raw_sequence = [st.session_state.selected_start] + extracted_waypoints
         else:
@@ -3079,7 +2921,6 @@ with tab_map:
             unsafe_allow_html=True,
         )
 
-    # ---- Dynamic point injection & routing ----
     temp_graph = copy.deepcopy(MULTI_CAD_GRAPH)
     temp_nodes = copy.deepcopy(MULTI_CAD_NODES)
     full_route_sequence = resolve_all_route_points(raw_sequence, 0, temp_graph, temp_nodes)
@@ -3105,7 +2946,6 @@ with tab_map:
             route_failed = True
             break
 
-    # Only the start has been picked so far: show just the start marker
     if len(full_route_sequence) == 1:
         full_path = [full_route_sequence[0]]
 
@@ -3247,7 +3087,7 @@ with tab_map:
                         height=MAP_3D_HEIGHT + 50, scrolling=False)
 
 # ------------------------------------------------------------------------------
-# Directions Tab
+# Directions tab
 # ------------------------------------------------------------------------------
 with tab_dir:
     if is_visible(tab_dir):
@@ -3269,7 +3109,7 @@ with tab_dir:
             st.warning(t["no_route"])
 
 # ------------------------------------------------------------------------------
-# Smart Parking Tab
+# Smart parking tab
 # ------------------------------------------------------------------------------
 def parking_tab_body():
     if "sim_seed" not in st.session_state:
@@ -3329,7 +3169,7 @@ with tab_park:
     parking_tab_body()
 
 # ==============================================================================
-# 7. Footer
+# Footer
 # ==============================================================================
 
 def render_system_footer():
