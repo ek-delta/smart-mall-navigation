@@ -2700,7 +2700,7 @@ st.markdown(
 
     /* sidebar */
     section[data-testid="stSidebar"] {
-        background-color: #EBB734 !important; /* Orange */
+        background-color: #EBA534 !important; /* Orange */
     }
 
     section[data-testid="stSidebar"] h1,
@@ -2747,7 +2747,7 @@ st.markdown(
     }
 
     div[data-testid="stExpander"] details div[data-testid="stExpanderDetails"] {
-      background-color: #EBB734 !important;
+      background-color: #EBA534 !important;
       border-radius: 0px 0px 8px 8px !important;
       padding: 16px !important;
       border: 1px solid #E65100 !important;
@@ -2761,8 +2761,8 @@ st.markdown(
 def render_orange_card(title, desc):
     card_html = f"""
     <div style="
-        background-color: #EBB734;
-        border: 2px solid #EBB734;
+        background-color: #EBA534;
+        border: 2px solid #EBA534;
         border-radius: 12px;
         padding: 18px 16px;
         margin-bottom: 10px;
