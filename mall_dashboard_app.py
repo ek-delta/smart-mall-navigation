@@ -1956,12 +1956,12 @@ PARKING_SIM_JS = r"""
         if (live && !target && !you) target = pickNext(null);   
     }
 
-    if (C.view === 'home') {                          // no map: only show the free-spot count
+    if (C.view === 'home') {                          
         if (chan) { chan.close(); chan = null; }
         catchUp();
         var mine = null;
         try { mine = JSON.parse(sessionStorage.getItem(KEY)).you; } catch (e) {}
-        if (mine && C.slots[mine]) {                  // spot taken with "Finish parking"
+        if (mine && C.slots[mine]) {                  
             occ[mine] = true;
             cars = cars.filter(function (c) { return !((c.state === 'arriving' || c.state === 'parked') && c.slot === mine); });
         }
@@ -3003,12 +3003,22 @@ with tab_map:
     with col_btn_pick:
         if not st.session_state.map_pick_mode:
             if st.button(t["btn_interactive_pick"], use_container_width=True, type="primary"):
+                st.session_state.route_before_pick = (         # restored if the user cancels
+                    st.session_state.selected_start,
+                    [dict(wp) for wp in st.session_state.waypoints],
+                    st.session_state.selected_dest,
+                )
                 st.session_state.map_pick_mode = True
                 st.session_state.map_pick_step = "START"
                 st.session_state.edit_target = None
                 st.rerun()
         else:
             if st.button(t["btn_cancel_interactive"], use_container_width=True):
+                saved_route = st.session_state.pop("route_before_pick", None)
+                if saved_route:
+                    (st.session_state.selected_start,
+                     st.session_state.waypoints,
+                     st.session_state.selected_dest) = saved_route
                 st.session_state.map_pick_mode = False
                 st.session_state.map_pick_step = "START"
                 st.rerun()
