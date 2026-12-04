@@ -1956,6 +1956,24 @@ PARKING_SIM_JS = r"""
         if (live && !target && !you) target = pickNext(null);   
     }
 
+    if (C.view === 'home') {                          // no map: only show the free-spot count
+        if (chan) { chan.close(); chan = null; }
+        catchUp();
+        var mine = null;
+        try { mine = JSON.parse(sessionStorage.getItem(KEY)).you; } catch (e) {}
+        if (mine && C.slots[mine]) {                  // spot taken with "Finish parking"
+            occ[mine] = true;
+            cars = cars.filter(function (c) { return !((c.state === 'arriving' || c.state === 'parked') && c.slot === mine); });
+        }
+        var showFree = function () {
+            catchUp();
+            el('home-free').textContent = ids.filter(function (s) { return !occ[s]; }).length;
+        };
+        showFree();
+        setInterval(showFree, 250);
+        return;
+    }
+
     function find(meta) { for (var i = 0; i < gd.data.length; i++) if (gd.data[i].meta === meta) return i; return -1; }
     var slotIdx = ids.map(function (s) { return find('slot:' + s); });
     var myRouteIdx = find('myroute'), marksIdx = find('mymarks'), hoverIdx = find('myhover');
@@ -2207,7 +2225,12 @@ PARKING_SIM_JS = r"""
 })();
 """
 
-def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, height=MAP_2D_HEIGHT):
+def init_parking_sim():
+    if "sim_seed" not in st.session_state:
+        st.session_state.sim_seed = random.getrandbits(31)
+        st.session_state.sim_t0 = time.time()
+
+def parking_sim_cfg(assigned_slot, lang, view, manual=False, accessible=False):
     lab = LOCALIZATION.get(lang, LOCALIZATION["English"])
     slots = {}
     for slot_id, details in PARKING_SLOTS.items():
@@ -2223,7 +2246,7 @@ def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, heigh
                           "name": POI_TRANSLATIONS.get(lang, {}).get(room_id, room_id).split("(")[0].strip(),
                           "in": [list(p) for p in car_route_pts("in", door_id)],
                           "out": [list(p) for p in car_route_pts("out", door_id)]}
-    cfg = {
+    return {
         "drops": drops, "dropChance": SIM_DROP_CHANCE, "dropDwell": list(SIM_DROP_DWELL_S),
         "slots": slots, "assigned": assigned_slot, "manual": bool(manual), "view": view,
         "seed": int(st.session_state.get("sim_seed", 1)), "t0": int(st.session_state.sim_t0 * 1000),   
@@ -2248,6 +2271,22 @@ def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, heigh
             **{f"ev_{k}": lab[f"sim_ev_{k}"] for k in ("arriving", "parked", "warn", "leaving", "gone", "taken", "you", "drop", "dropgone")},
         },
     }
+
+def render_home_available(label, lang):
+    init_parking_sim()
+    cfg = parking_sim_cfg(None, lang, "home")
+    js = PARKING_SIM_JS.replace("__CFG__", json.dumps(cfg, ensure_ascii=False))
+    components.html(
+        '<style>html,body{margin:0;background:transparent;font-family:"Source Sans Pro",sans-serif;}'
+        '.l{font-size:14px;line-height:1.6;}.v{font-size:36px;line-height:1.4;}</style>'
+        f'<div class="l">{label}</div><div class="v" id="home-free">…</div>'
+        '<script>try{document.body.style.color=window.parent.getComputedStyle(window.frameElement).color;}catch(e){}</script>'
+        f'<script>{js}</script>',
+        height=80)
+
+def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, height=MAP_2D_HEIGHT):
+    lab = LOCALIZATION.get(lang, LOCALIZATION["English"])
+    cfg = parking_sim_cfg(assigned_slot, lang, view, manual, accessible)
     js = PARKING_SIM_JS.replace("__CFG__", json.dumps(cfg, ensure_ascii=False))
 
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", clickmode="event",
@@ -2689,7 +2728,8 @@ with tab_home:
         c1.metric(t["poi_metric"], len(ROOM_POLYGONS))
         c2.metric(t["floors_metric"], len(FLOOR_TRANSLATIONS["English"]))
         c3.metric(t["spots_metric"], len(PARKING_SLOTS))
-        c4.metric(t["available_metric"], sum(1 for s in PARKING_SLOTS.values() if not s["occupied"]))
+        with c4:
+            render_home_available(t["available_metric"], lang_now)
 
         st.divider()
 
@@ -3112,9 +3152,7 @@ with tab_dir:
 # Smart parking tab
 # ------------------------------------------------------------------------------
 def parking_tab_body():
-    if "sim_seed" not in st.session_state:
-        st.session_state.sim_seed = random.getrandbits(31)
-        st.session_state.sim_t0 = time.time()
+    init_parking_sim()
 
     curr_lang = st.session_state.lang
     availability_map = {slot_id: details["occupied"] for slot_id, details in PARKING_SLOTS.items()}
