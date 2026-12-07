@@ -8,7 +8,6 @@ import json
 import streamlit as st
 import streamlit.components.v1 as components
 import plotly.graph_objects as go
-st.write("It works")
 
 # ==============================================================================
 # Page config and localization dictionary
