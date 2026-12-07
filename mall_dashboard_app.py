@@ -6,7 +6,6 @@ import copy
 import functools
 import json
 import streamlit as st
-import streamlit.components.v1 as components
 import plotly.graph_objects as go
 
 # ==============================================================================
@@ -1703,7 +1702,7 @@ def render_3d_html(fig, payload, lang="English", height=MAP_3D_HEIGHT):
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       font=dict(family="Source Sans Pro, sans-serif"),
                       scene=dict(bgcolor="rgba(0,0,0,0)", xaxis=grid_axis, yaxis=grid_axis, zaxis=grid_axis))
-    body = fig.to_html(full_html=False, include_plotlyjs=True, default_height=f"{height}px", div_id="map3d",
+    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px", div_id="map3d",
                        config={"displaylogo": False},
                        post_script=[KEEP_3D_VIEW_JS] + ([js] if js else []))
     return '<style>html,body{background:transparent !important;margin:0;}</style>' + bar + body
@@ -1714,8 +1713,8 @@ def show_parking_map(view, assigned_slot, lang, route_color, manual, accessible)
         show_dest=True, show_doors=True, show_slots=True, assigned_slot=assigned_slot,
         route_color=route_color, live_cars=True,
     )
-    components.html(build_parking_html(fig, assigned_slot, lang, view, manual, accessible),
-                    height=PARKING_IFRAME_H, scrolling=False)
+    st.iframe(build_parking_html(fig, assigned_slot, lang, view, manual, accessible),
+                    height=PARKING_IFRAME_H)
 
 HOVER_LABELS = {
     "English": ("Location", "Remaining to destination"),
@@ -1954,24 +1953,6 @@ PARKING_SIM_JS = r"""
             nextArrival = t + between(C.arrival);
         }
         if (live && !target && !you) target = pickNext(null);   
-    }
-
-    if (C.view === 'home') {                          
-        if (chan) { chan.close(); chan = null; }
-        catchUp();
-        var mine = null;
-        try { mine = JSON.parse(sessionStorage.getItem(KEY)).you; } catch (e) {}
-        if (mine && C.slots[mine]) {                  
-            occ[mine] = true;
-            cars = cars.filter(function (c) { return !((c.state === 'arriving' || c.state === 'parked') && c.slot === mine); });
-        }
-        var showFree = function () {
-            catchUp();
-            el('home-free').textContent = ids.filter(function (s) { return !occ[s]; }).length;
-        };
-        showFree();
-        setInterval(showFree, 250);
-        return;
     }
 
     function find(meta) { for (var i = 0; i < gd.data.length; i++) if (gd.data[i].meta === meta) return i; return -1; }
@@ -2225,12 +2206,7 @@ PARKING_SIM_JS = r"""
 })();
 """
 
-def init_parking_sim():
-    if "sim_seed" not in st.session_state:
-        st.session_state.sim_seed = random.getrandbits(31)
-        st.session_state.sim_t0 = time.time()
-
-def parking_sim_cfg(assigned_slot, lang, view, manual=False, accessible=False):
+def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, height=MAP_2D_HEIGHT):
     lab = LOCALIZATION.get(lang, LOCALIZATION["English"])
     slots = {}
     for slot_id, details in PARKING_SLOTS.items():
@@ -2246,7 +2222,7 @@ def parking_sim_cfg(assigned_slot, lang, view, manual=False, accessible=False):
                           "name": POI_TRANSLATIONS.get(lang, {}).get(room_id, room_id).split("(")[0].strip(),
                           "in": [list(p) for p in car_route_pts("in", door_id)],
                           "out": [list(p) for p in car_route_pts("out", door_id)]}
-    return {
+    cfg = {
         "drops": drops, "dropChance": SIM_DROP_CHANCE, "dropDwell": list(SIM_DROP_DWELL_S),
         "slots": slots, "assigned": assigned_slot, "manual": bool(manual), "view": view,
         "seed": int(st.session_state.get("sim_seed", 1)), "t0": int(st.session_state.sim_t0 * 1000),   
@@ -2271,27 +2247,11 @@ def parking_sim_cfg(assigned_slot, lang, view, manual=False, accessible=False):
             **{f"ev_{k}": lab[f"sim_ev_{k}"] for k in ("arriving", "parked", "warn", "leaving", "gone", "taken", "you", "drop", "dropgone")},
         },
     }
-
-def render_home_available(label, lang):
-    init_parking_sim()
-    cfg = parking_sim_cfg(None, lang, "home")
-    js = PARKING_SIM_JS.replace("__CFG__", json.dumps(cfg, ensure_ascii=False))
-    components.html(
-        '<style>html,body{margin:0;background:transparent;font-family:"Source Sans Pro",sans-serif;}'
-        '.l{font-size:14px;line-height:1.6;}.v{font-size:36px;line-height:1.4;}</style>'
-        f'<div class="l">{label}</div><div class="v" id="home-free">…</div>'
-        '<script>try{document.body.style.color=window.parent.getComputedStyle(window.frameElement).color;}catch(e){}</script>'
-        f'<script>{js}</script>',
-        height=80)
-
-def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, height=MAP_2D_HEIGHT):
-    lab = LOCALIZATION.get(lang, LOCALIZATION["English"])
-    cfg = parking_sim_cfg(assigned_slot, lang, view, manual, accessible)
     js = PARKING_SIM_JS.replace("__CFG__", json.dumps(cfg, ensure_ascii=False))
 
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", clickmode="event",
                       font=dict(family="Source Sans Pro, sans-serif"))
-    body = fig.to_html(full_html=False, include_plotlyjs=True, default_height=f"{height}px", div_id=f"parking-{view}",
+    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px", div_id=f"parking-{view}",
                        config={"scrollZoom": True, "displaylogo": False, "responsive": True,
                                "modeBarButtonsToRemove": ["select2d", "lasso2d"]},
                        post_script=js)
@@ -2728,8 +2688,7 @@ with tab_home:
         c1.metric(t["poi_metric"], len(ROOM_POLYGONS))
         c2.metric(t["floors_metric"], len(FLOOR_TRANSLATIONS["English"]))
         c3.metric(t["spots_metric"], len(PARKING_SLOTS))
-        with c4:
-            render_home_available(t["available_metric"], lang_now)
+        c4.metric(t["available_metric"], sum(1 for s in PARKING_SLOTS.values() if not s["occupied"]))
 
         st.divider()
 
@@ -3002,29 +2961,19 @@ with tab_map:
     col_btn_pick, col_btn_clear = st.columns([0.7, 0.3])
     with col_btn_pick:
         if not st.session_state.map_pick_mode:
-            if st.button(t["btn_interactive_pick"], use_container_width=True, type="primary"):
-                st.session_state.route_before_pick = (         # restored if the user cancels
-                    st.session_state.selected_start,
-                    [dict(wp) for wp in st.session_state.waypoints],
-                    st.session_state.selected_dest,
-                )
+            if st.button(t["btn_interactive_pick"], width="stretch", type="primary"):
                 st.session_state.map_pick_mode = True
                 st.session_state.map_pick_step = "START"
                 st.session_state.edit_target = None
                 st.rerun()
         else:
-            if st.button(t["btn_cancel_interactive"], use_container_width=True):
-                saved_route = st.session_state.pop("route_before_pick", None)
-                if saved_route:
-                    (st.session_state.selected_start,
-                     st.session_state.waypoints,
-                     st.session_state.selected_dest) = saved_route
+            if st.button(t["btn_cancel_interactive"], width="stretch"):
                 st.session_state.map_pick_mode = False
                 st.session_state.map_pick_step = "START"
                 st.rerun()
 
     with col_btn_clear:
-        if st.button(t["btn_reset_all"], use_container_width=True):
+        if st.button(t["btn_reset_all"], width="stretch"):
             st.session_state.waypoints = []
             st.session_state.edit_target = None
             st.session_state.map_pick_mode = False
@@ -3042,7 +2991,7 @@ with tab_map:
             with col_msg:
                 st.info(f"{t['pick_step_1']} ({t['lbl_current']}: **{curr_start_label}**)")
             with col_skip:
-                if st.button(t["btn_keep_start"], use_container_width=True):
+                if st.button(t["btn_keep_start"], width="stretch"):
                     st.session_state.map_pick_step = "WAYPOINT"
                     st.rerun()
 
@@ -3051,7 +3000,7 @@ with tab_map:
             with col_msg:
                 st.warning(t["pick_step_2"])
             with col_done:
-                if st.button(t["btn_done_adding_stops"], type="primary", use_container_width=True):
+                if st.button(t["btn_done_adding_stops"], type="primary", width="stretch"):
                     st.session_state.map_pick_step = "DEST"
                     st.rerun()
 
@@ -3060,7 +3009,7 @@ with tab_map:
             with col_msg:
                 st.success(f"{t['pick_step_3']} ({t['lbl_current']}: **{curr_dest_label}**)")
             with col_skip:
-                if st.button(t["btn_keep_dest"], use_container_width=True):
+                if st.button(t["btn_keep_dest"], width="stretch"):
                     st.session_state.map_pick_mode = False
                     st.session_state.map_pick_step = "START"
                     st.rerun()
@@ -3084,7 +3033,7 @@ with tab_map:
         with col_edit_msg:
             st.warning(edit_msg)
         with col_edit_cancel:
-            if st.button(t["btn_cancel_edit"], use_container_width=True):
+            if st.button(t["btn_cancel_edit"], width="stretch"):
                 st.session_state.edit_target = None
                 st.rerun()
     elif not st.session_state.map_pick_mode and view_type != t["view_3d"]:
@@ -3110,7 +3059,7 @@ with tab_map:
             )
             map_event = st.plotly_chart(
                 fig_2d,
-                use_container_width=True,
+                width="stretch",
                 key=f"map2d_floor_{floor_select}",
                 on_select="rerun",
                 selection_mode="points",
@@ -3133,8 +3082,8 @@ with tab_map:
     elif is_visible(tab_map):
         fig_3d, arrow3d_payload = render_3d_isometric_view(route_path=path, node_coords=temp_nodes, 
                                                            current_lang=st.session_state.lang, show_doors=show_doors)
-        components.html(render_3d_html(fig_3d, arrow3d_payload, st.session_state.lang),
-                        height=MAP_3D_HEIGHT + 50, scrolling=False)
+        st.iframe(render_3d_html(fig_3d, arrow3d_payload, st.session_state.lang),
+                        height=MAP_3D_HEIGHT + 50)
 
 # ------------------------------------------------------------------------------
 # Directions tab
@@ -3162,7 +3111,9 @@ with tab_dir:
 # Smart parking tab
 # ------------------------------------------------------------------------------
 def parking_tab_body():
-    init_parking_sim()
+    if "sim_seed" not in st.session_state:
+        st.session_state.sim_seed = random.getrandbits(31)
+        st.session_state.sim_t0 = time.time()
 
     curr_lang = st.session_state.lang
     availability_map = {slot_id: details["occupied"] for slot_id, details in PARKING_SLOTS.items()}
