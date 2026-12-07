@@ -1703,7 +1703,7 @@ def render_3d_html(fig, payload, lang="English", height=MAP_3D_HEIGHT):
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       font=dict(family="Source Sans Pro, sans-serif"),
                       scene=dict(bgcolor="rgba(0,0,0,0)", xaxis=grid_axis, yaxis=grid_axis, zaxis=grid_axis))
-    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px", div_id="map3d",
+    body = fig.to_html(full_html=False, include_plotlyjs=True, default_height=f"{height}px", div_id="map3d",
                        config={"displaylogo": False},
                        post_script=[KEEP_3D_VIEW_JS] + ([js] if js else []))
     return '<style>html,body{background:transparent !important;margin:0;}</style>' + bar + body
@@ -2291,7 +2291,7 @@ def build_parking_html(fig, assigned_slot, lang, view, manual, accessible, heigh
 
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", clickmode="event",
                       font=dict(family="Source Sans Pro, sans-serif"))
-    body = fig.to_html(full_html=False, include_plotlyjs="cdn", default_height=f"{height}px", div_id=f"parking-{view}",
+    body = fig.to_html(full_html=False, include_plotlyjs=True, default_height=f"{height}px", div_id=f"parking-{view}",
                        config={"scrollZoom": True, "displaylogo": False, "responsive": True,
                                "modeBarButtonsToRemove": ["select2d", "lasso2d"]},
                        post_script=js)
