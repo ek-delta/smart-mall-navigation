@@ -888,12 +888,17 @@ def euclidean_distance_3d(node_a, node_b, node_coords):
     return math.sqrt((x1 - x2)**2 + (y1 - y2)**2 + ((z1 - z2) * 15.0)**2)
 
 def theta_star_3d(start, goal, graph, node_coords, accessible_only=False):
-    if start not in node_coords or goal not in node_coords: return None
+    if start not in node_coords or goal not in node_coords: 
+        return None
+        
     open_set = []
     heapq.heappush(open_set, (0, start))
+    
     parent = {start: start}
+    
     g_score = {node: float('inf') for node in node_coords}
     g_score[start] = 0.0
+    
     f_score = {node: float('inf') for node in node_coords}
     f_score[start] = euclidean_distance_3d(start, goal, node_coords)
 
